@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { buildPdfDocument } from '../src/domain/pdf.ts';
+import { planPdfDocument } from '../src/export/pdfPlan.ts';
 import { showsPhoto } from '../src/domain/cvOps.ts';
 import { DOC, EXTRAS_DOC } from '../src/domain/docText.ts';
 import { SIDEBAR } from '../src/domain/templates.ts';
@@ -42,8 +42,9 @@ interface RawItem {
   item: { x?: number; y?: number; h?: number; _height?: number; type?: string; inlines?: Array<{ text: string }>; getHeight?: () => number };
 }
 
-export function layoutPages(cv: Cv): Promise<LaidPage[]> {
-  const doc = buildPdfDocument(cv, showsPhoto(cv) ? PNG : undefined);
+export async function layoutPages(cv: Cv): Promise<LaidPage[]> {
+  // той самий план документа, що й у застосунку (з перенесенням бічної колонки)
+  const doc = await planPdfDocument(cv, showsPhoto(cv) ? PNG : undefined, pdfMake);
   let captured: Array<{ items: RawItem[] }> | null = null;
   // pdfmake кладе розкладені сторінки у властивість _pdfMakePages документа PDFKit; перехоплюємо присвоєння
   Object.defineProperty(Object.prototype, '_pdfMakePages', {

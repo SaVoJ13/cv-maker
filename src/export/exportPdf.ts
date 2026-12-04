@@ -1,5 +1,6 @@
 import type { Cv } from '../domain/types';
-import { buildPdfDocument, pdfFileName } from '../domain/pdf';
+import { pdfFileName } from '../domain/pdf';
+import { planPdfDocument } from './pdfPlan';
 import { showsPhoto } from '../domain/cvOps';
 import { pdfPhotoPx } from '../domain/photo';
 import { Capacitor } from '@capacitor/core';
@@ -11,7 +12,7 @@ import { vfsFromScript } from './vfs';
 
 interface PdfMakeLike {
   vfs?: unknown;
-  createPdf: (doc: unknown) => { getBlob: (cb: (blob: Blob) => void) => void };
+  createPdf: (doc: unknown) => { getBlob: (cb: (blob: Blob) => void) => void; getBuffer: (cb: (buffer: Uint8Array) => void) => void };
 }
 
 type Loose = Record<string, unknown> & { default?: unknown };
@@ -50,6 +51,8 @@ export async function createPdfBlob(cv: Cv): Promise<Blob> {
   const photoPng = showsPhoto(cv)
     ? await stage('photo', () => shapedPng(b.photo, { x: b.photoX, y: b.photoY, zoom: b.photoZoom }, b.photoShape, pdfPhotoPx(b.photoSize)))
     : undefined;
+  // бічна колонка, що не вміщається на 1-й сторінці, продовжується на наступній (вимірюємо тим самим pdfmake)
+  const doc = await stage('build', () => planPdfDocument(cv, photoPng, engine));
   return stage(
     'build',
     () =>
@@ -57,7 +60,7 @@ export async function createPdfBlob(cv: Cv): Promise<Blob> {
         // pdfmake raportuje błędy renderowania asynchronicznie, więc dodajemy też limit czasu
         const timer = setTimeout(() => reject(new Error('timeout')), 30_000);
         try {
-          engine.createPdf(buildPdfDocument(cv, photoPng)).getBlob((blob) => {
+          engine.createPdf(doc).getBlob((blob) => {
             clearTimeout(timer);
             resolve(blob);
           });

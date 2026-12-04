@@ -38,6 +38,8 @@ export interface PdfDocDefinition {
   footer: (currentPage: number, pageCount: number) => unknown;
   pageBreakBefore: (node: LaidOutNode, followingNodesOnPage: LaidOutNode[]) => boolean;
   background?: (currentPage: number) => unknown;
+  /** Службове (не для pdfmake): «тримати з наступним» для вузлів бічної колонки */
+  sideKeep?: boolean[];
 }
 
 const INK = '#1b1f24';
@@ -55,6 +57,8 @@ const PAGE_H = 841.89;
 /** Paski boczne: szerokość, wewnętrzny margines i odstęp od treści głównej */
 const SIDE_W: Partial<Record<TemplateId, number>> = { panel: 176, creative: 168, nordic: 176 };
 const SIDE_PAD = 18;
+/** Нижня межа бічної колонки від краю сторінки, pt (див. sidebarMeasureDoc) */
+const SIDE_BOTTOM = 0;
 const SIDE_GAP = 26;
 const OUTER = 34;
 
@@ -85,7 +89,48 @@ export function keepHeadingWithContent(node: LaidOutNode, followingNodesOnPage: 
   return node.headlineLevel === 1 && !followingNodesOnPage.some((n) => n.headlineLevel === 2);
 }
 
-export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
+/**
+ * Розкладка, яку не можна обчислити без вимірювання шрифтом (її підбирає src/export/pdfPlan.ts).
+ * - sidePages: скільки вузлів бічної колонки на кожній сторінці (за замовчуванням — усі на 1-й, як раніше);
+ * - extraPages: скільки порожніх сторінок додати в кінці, щоб продовженню бічної колонки було де стати.
+ */
+export interface PdfLayoutOptions {
+  sidePages?: number[];
+  extraPages?: number;
+  /**
+   * Для сторінки продовження (індекс = номер сторінки − 1): після якого вузла верхнього рівня content вставити
+   * продовження бічної колонки. Вставляємо в потік (абсолютне положення, місця не займає), а не у фон:
+   * фон нової сторінки pdfmake розкладає посеред списку, і маркер «•» пункту перескакує на рядок фону.
+   */
+  sideAnchors?: (number | undefined)[];
+}
+
+/** Діапазон вузлів бічної колонки для сторінки page (1, 2…), або null, якщо на ній бічної колонки немає. */
+export function sideRange(total: number, page: number, sidePages?: number[]): [number, number] | null {
+  if (!sidePages || !sidePages.length) return page === 1 && total > 0 ? [0, total] : null;
+  let from = 0;
+  for (let i = 0; i < sidePages.length; i++) {
+    const to = i === sidePages.length - 1 ? total : Math.min(total, from + sidePages[i]!);
+    if (i + 1 === page) return to > from ? [from, to] : null;
+    from = to;
+  }
+  return null;
+}
+
+/**
+ * Скільки вузлів бічної колонки (починаючи з from) вміщається на сторінку, за сторінками, на які pdfmake
+ * поклав кожен вузол у документі для вимірювання (sidebarMeasureDoc). Заголовок не лишається сам унизу:
+ * вузли з keepWithNext переходять разом із наступним. Щонайменше один вузол, щоб не зациклитись.
+ */
+export function sideFit(pagesOfNode: (number[] | undefined)[], keepWithNext: boolean[], from: number): number {
+  let n = 0;
+  while (from + n < pagesOfNode.length && (pagesOfNode[from + n] ?? [1]).every((p) => p === 1)) n++;
+  if (from + n >= pagesOfNode.length) return n;
+  while (n > 0 && keepWithNext[from + n - 1]) n--;
+  return Math.max(1, n);
+}
+
+export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptions = {}): PdfDocDefinition {
   const L = DOC[cv.lang];
   const d = cv.data;
   const b = d.basics;
@@ -589,6 +634,76 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     content.push({ text: clause, fontSize: 8, italics: true, color: '#666666' });
   }
 
+  /* ---------- вміст бічної колонки: окремі вузли, щоб залишок можна було перенести на наступну сторінку ---------- */
+  const sideInnerW = sideW - 2 * SIDE_PAD;
+  const sideY0 = tpl === 'creative' ? 44 : 34;
+  const sideX = (side === 'left' ? 0 : PAGE_W - sideW) + SIDE_PAD;
+  /** Новий набір вузлів на кожен виклик (pdfmake змінює вузли під час розкладки); keep — «тримати з наступним». */
+  const sideNodes = (): { nodes: Node[]; keep: boolean[] } => {
+    const nodes: Node[] = [];
+    const keep: boolean[] = [];
+    const add = (node: Node, withNext = false) => {
+      nodes.push(node);
+      keep.push(withNext);
+    };
+    const light = tpl !== 'nordic';
+    const textColor = light ? '#ffffff' : INK;
+    const subColor = light ? '#E6EAF0' : '#444444';
+    const sideHeading = (text: string, top: number) => {
+      if (light) {
+        add({ text, fontSize: 11, bold: true, color: '#ffffff', margin: [0, top, 0, 3] }, true);
+        add(rule(tpl === 'creative' ? 1.6 : 0.8, tpl === 'creative' ? ac : '#ffffff', [0, 0, 0, 7], sideInnerW), true);
+      } else {
+        add({ text: text.toUpperCase(), fontSize: 9.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 3] }, true);
+        add(rule(0.8, ac, [0, 0, 0, 7], sideInnerW), true);
+      }
+    };
+    if (photo && tpl === 'panel') add({ image: photo, width: panelD, height: panelD, alignment: 'center', margin: [0, 0, 0, 18] });
+    sideBlocks(cv, L).forEach((blk, i) => {
+      sideHeading(blk.title, i === 0 ? 0 : 18);
+      if (blk.kind === 'rows') {
+        for (const r of blk.rows) {
+          add({ text: r.label, fontSize: 8.5, bold: true, color: textColor, margin: [0, 5, 0, 0] }, true);
+          add({ text: r.value, fontSize: 8.5, color: subColor });
+        }
+      } else if (blk.kind === 'langs') {
+        for (const l of blk.langs) {
+          add({
+            columns: [
+              { width: '*', text: l.name, fontSize: 8.5, bold: true, color: textColor },
+              { width: 'auto', text: l.level, fontSize: 8.5, color: subColor },
+            ],
+            columnGap: 6,
+            margin: [0, 3, 0, 0],
+          });
+        }
+      } else {
+        for (const item of blk.items) add({ text: item, fontSize: 8.5, bold: tpl === 'panel', color: textColor, margin: [0, 3, 0, 0] });
+      }
+    });
+    return { nodes, keep };
+  };
+  const sideKeep = side ? sideNodes().keep : [];
+  /** Блок бічної колонки для сторінки page (абсолютне положення) або null. */
+  const sideBlock = (page: number): Node | null => {
+    const range = side ? sideRange(sideKeep.length, page, opts.sidePages) : null;
+    if (!range) return null;
+    return { absolutePosition: { x: sideX, y: sideY0 }, columns: [{ width: sideInnerW, stack: sideNodes().nodes.slice(range[0], range[1]) }] };
+  };
+
+  // порожні сторінки в кінці: лише коли продовженню бічної колонки бракує сторінок (див. src/export/pdfPlan.ts)
+  for (let i = 0; i < (opts.extraPages ?? 0); i++) content.push({ text: '', pageBreak: 'before' });
+
+  // продовження бічної колонки в потоці: після вузла-якоря (з кінця, щоб індекси не зсувались)
+  const anchored = (opts.sideAnchors ?? [])
+    .map((at, i) => ({ at, page: i + 1 }))
+    .filter((a): a is { at: number; page: number } => a.page > 1 && a.at !== undefined)
+    .sort((x, y) => y.at - x.at);
+  for (const a of anchored) {
+    const block = sideBlock(a.page);
+    if (block) content.splice(a.at + 1, 0, block);
+  }
+
   /* ---------- tło: kolorowe prostokąty i paski boczne (zawartość paska tylko na pierwszej stronie) ---------- */
   const layers = (currentPage: number): Node[] => {
     const out: Node[] = [];
@@ -602,51 +717,9 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       if (tpl === 'creative') {
         out.push({ canvas: [{ type: 'rect', x: 0, y: 0, w: PAGE_W, h: 8, color: ac }], absolutePosition: { x: 0, y: 0 } });
       }
-      if (currentPage === 1) {
-        const innerW = sideW - 2 * SIDE_PAD;
-        const light = tpl !== 'nordic';
-        const textColor = light ? '#ffffff' : INK;
-        const subColor = light ? '#E6EAF0' : '#444444';
-        const sideHeading = (text: string, top: number): Node[] =>
-          light
-            ? [
-                { text, fontSize: 11, bold: true, color: '#ffffff', margin: [0, top, 0, 3] },
-                rule(tpl === 'creative' ? 1.6 : 0.8, tpl === 'creative' ? ac : '#ffffff', [0, 0, 0, 7], innerW),
-              ]
-            : [
-                { text: text.toUpperCase(), fontSize: 9.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 3] },
-                rule(0.8, ac, [0, 0, 0, 7], innerW),
-              ];
-        const nodes: Node[] = [];
-        if (photo && tpl === 'panel') nodes.push({ image: photo, width: panelD, height: panelD, alignment: 'center', margin: [0, 0, 0, 18] });
-        sideBlocks(cv, L).forEach((blk, i) => {
-          nodes.push(...sideHeading(blk.title, i === 0 ? 0 : 18));
-          if (blk.kind === 'rows') {
-            for (const r of blk.rows) {
-              nodes.push({ text: r.label, fontSize: 8.5, bold: true, color: textColor, margin: [0, 5, 0, 0] });
-              nodes.push({ text: r.value, fontSize: 8.5, color: subColor });
-            }
-          } else if (blk.kind === 'langs') {
-            for (const l of blk.langs) {
-              nodes.push({
-                columns: [
-                  { width: '*', text: l.name, fontSize: 8.5, bold: true, color: textColor },
-                  { width: 'auto', text: l.level, fontSize: 8.5, color: subColor },
-                ],
-                columnGap: 6,
-                margin: [0, 3, 0, 0],
-              });
-            }
-          } else {
-            for (const item of blk.items) {
-              nodes.push({ text: item, fontSize: 8.5, bold: tpl === 'panel', color: textColor, margin: [0, 3, 0, 0] });
-            }
-          }
-        });
-        const y0 = tpl === 'creative' ? 44 : 34;
-        const x = (side === 'left' ? 0 : PAGE_W - sideW) + SIDE_PAD;
-        out.push({ absolutePosition: { x, y: y0 }, columns: [{ width: innerW, stack: nodes }] });
-      }
+      // 1-ша сторінка (і продовження без якоря) — у фоні; продовження з якорем вставлене в content
+      const block = currentPage === 1 || opts.sideAnchors?.[currentPage - 1] === undefined ? sideBlock(currentPage) : null;
+      if (block) out.push(block);
     }
     return out;
   };
@@ -664,7 +737,40 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
         ? { text: `${currentPage} / ${pageCount}`, alignment: 'center', fontSize: 8, color: '#999999', margin: [0, 14, 0, 0] }
         : { text: '', fontSize: 1 },
     ...(needsBackground ? { background: (currentPage: number) => ({ stack: layers(currentPage) }) } : {}),
+    ...(side ? { sideKeep } : {}),
   };
+}
+
+/**
+ * Документ для вимірювання бічної колонки: її вузли (з from) у сторінці завширшки як колонка й заввишки як
+ * доступне місце (на 1-й сторінці і на наступних). pdfmake розкладає їх так само, як у фоні справжнього документа,
+ * а `id` вузла (side:<номер>) дозволяє дізнатися, на яку сторінку він потрапив. Для шаблонів без бічної колонки — null.
+ */
+export function sidebarMeasureDoc(cv: Cv, photoPng: string | undefined, from: number, page: number): { doc: Record<string, unknown>; keep: boolean[] } | null {
+  const real = buildPdfDocument(cv, photoPng);
+  const side = SIDEBAR[cv.tpl];
+  const sideW = SIDE_W[cv.tpl];
+  if (!side || !sideW || !real.background) return null;
+  // вузли беремо з фону 1-ї сторінки справжнього документа (той самий код, ті самі стилі)
+  const layer = (real.background(1) as { stack: Array<{ columns?: Array<{ stack: Record<string, unknown>[] }> }> }).stack.find((n) => n.columns);
+  const all = layer?.columns?.[0]?.stack ?? [];
+  const keep = sideKeepOf(cv, photoPng);
+  const y0 = cv.tpl === 'creative' ? 44 : 34;
+  const height = page === 1 ? PAGE_H - y0 - SIDE_BOTTOM : PAGE_H - y0 - SIDE_BOTTOM;
+  return {
+    doc: {
+      pageSize: { width: sideW - 2 * SIDE_PAD, height },
+      pageMargins: [0, 0, 0, 0],
+      content: all.slice(from).map((n, i) => ({ ...n, id: `side:${from + i}` })),
+      defaultStyle: real.defaultStyle,
+    },
+    keep,
+  };
+}
+
+/** Прапорці «тримати з наступним» для вузлів бічної колонки (заголовок, лінія під ним, підпис рядка). */
+function sideKeepOf(cv: Cv, photoPng: string | undefined): boolean[] {
+  return buildPdfDocument(cv, photoPng).sideKeep ?? [];
 }
 
 /**
