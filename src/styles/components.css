@@ -940,3 +940,159 @@ select {
   text-align: center;
   line-height: 1.2;
 }
+
+/* ---------- екран «CV готове»: перегляд справжнього PDF після експорту ---------- */
+.dialog {
+  position: relative;
+}
+/* хрестик у куті будь-якого вікна з closeLabel */
+.dlg-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.dialog.pdfview {
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  height: calc(100dvh - 32px - var(--safe-t) - var(--safe-b));
+  overflow: hidden;
+  padding: 22px 24px 20px;
+}
+.dialog.pdfview h2 {
+  margin-bottom: 6px;
+  padding-right: 48px;
+}
+.dialog.pdfview .dlg-act {
+  margin-top: 14px;
+}
+.pv-where {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.pv-where > .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--good);
+}
+.pv-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.pv-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  /* щипок обробляємо самі (масштаб сторінок), браузер не збільшує весь застосунок */
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  /* місце під смугу прокрутки завжди зарезервоване: ширина сторінки не «стрибає» */
+  scrollbar-gutter: stable;
+}
+.pv-scroll:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.pv-page {
+  position: relative;
+  max-width: none;
+  margin: 0 auto 12px;
+  /* аркуш завжди білий, як і папір CV, незалежно від теми */
+  background: #fff;
+  box-shadow: var(--shadow-md);
+}
+.pv-page:last-child {
+  margin-bottom: 0;
+}
+.pv-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* скелетон, поки сторінка не намальована */
+.pv-page.skel {
+  background:
+    linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.55) 50%, transparent 100%) no-repeat,
+    repeating-linear-gradient(180deg, #fff 0 18px, #ece6da 18px 26px, #fff 26px 40px);
+  background-size: 60% 100%, 100% 100%;
+  animation: pv-shimmer 1.4s linear infinite;
+}
+@keyframes pv-shimmer {
+  from {
+    background-position: -60% 0, 0 0;
+  }
+  to {
+    background-position: 160% 0, 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-page.skel {
+    animation: none;
+  }
+}
+.pv-fallback {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  text-align: center;
+}
+.pv-fallback > .icon {
+  color: var(--brand);
+}
+.pv-fallback p {
+  max-width: 40ch;
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .dialog.pdfview {
+    width: 100%;
+    height: calc(100dvh - var(--safe-t));
+    max-height: none;
+    padding: 12px 14px calc(14px + var(--safe-b));
+    border-radius: 20px 20px 0 0;
+  }
+  .dialog.pdfview::before {
+    margin-bottom: 10px;
+  }
+  .dialog.pdfview h2 {
+    font-size: 21px;
+  }
+  .dialog.pdfview .dlg-x {
+    top: 18px;
+    right: 8px;
+  }
+  .pv-scroll {
+    padding: 8px;
+  }
+  /* три кнопки: «Відкрити» на всю ширину зверху, «Назад» і «Поділитися» поруч під нею */
+  .dialog.pdfview .dlg-act {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 10px;
+  }
+  .dialog.pdfview .dlg-act .btn.primary {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .dialog.pdfview .dlg-act .btn {
+    min-width: 0;
+    white-space: normal;
+  }
+}

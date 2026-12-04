@@ -9,17 +9,7 @@ export type FilePayload = { kind: 'bytes'; bytes: Uint8Array } | { kind: 'text';
  * (Zapisz na dysku, Drive, e-mail, WhatsApp itd.). Błąd niesie nazwę etapu: save albo share.
  */
 export async function shareCacheFile(fileName: string, payload: FilePayload): Promise<void> {
-  let uri: string;
-  try {
-    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
-    const written =
-      payload.kind === 'bytes'
-        ? await Filesystem.writeFile({ path: fileName, data: bytesToBase64(payload.bytes), directory: Directory.Cache })
-        : await Filesystem.writeFile({ path: fileName, data: payload.text, directory: Directory.Cache, encoding: Encoding.UTF8 });
-    uri = written.uri;
-  } catch (e) {
-    throw new PdfStageError('save', e);
-  }
+  const uri = await writeCacheFile(fileName, payload);
   try {
     const { Share } = await import('@capacitor/share');
     await Share.share({ title: fileName, url: uri, dialogTitle: fileName });
@@ -27,6 +17,20 @@ export async function shareCacheFile(fileName: string, payload: FilePayload): Pr
     // Zamknięcie okna „Udostępnij” bez wyboru to nie błąd
     if (/cancel/i.test(errorText(e))) return;
     throw new PdfStageError('share', e);
+  }
+}
+
+/** Записує файл у кеш застосунку (Directory.Cache) і повертає його URI. Помилка має етап save. */
+export async function writeCacheFile(fileName: string, payload: FilePayload): Promise<string> {
+  try {
+    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
+    const written =
+      payload.kind === 'bytes'
+        ? await Filesystem.writeFile({ path: fileName, data: bytesToBase64(payload.bytes), directory: Directory.Cache })
+        : await Filesystem.writeFile({ path: fileName, data: payload.text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    return written.uri;
+  } catch (e) {
+    throw new PdfStageError('save', e);
   }
 }
 

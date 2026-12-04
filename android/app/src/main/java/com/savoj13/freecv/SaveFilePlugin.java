@@ -1,7 +1,9 @@
 package com.savoj13.freecv;
 
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -10,11 +12,13 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
 import java.io.OutputStream;
 
 /**
@@ -39,6 +43,43 @@ public class SaveFilePlugin extends Plugin {
             return;
         }
         saveToDownloads(call, fileName, mimeType, data);
+    }
+
+    /**
+     * Відкриває файл із кешу застосунку (його туди пише @capacitor/filesystem, Directory.Cache)
+     * у зовнішній програмі, напр. переглядачі PDF. Доступ дає FileProvider (${applicationId}.fileprovider,
+     * шлях cache-path у res/xml/file_paths.xml) лише на читання й лише цій програмі.
+     * Нових дозволів і <queries> не потрібно: ми не перелічуємо програми, а просто запускаємо ACTION_VIEW;
+     * якщо програми немає, повертаємо код NO_APP.
+     */
+    @PluginMethod
+    public void open(PluginCall call) {
+        String path = call.getString("path");
+        String mimeType = call.getString("mimeType", "application/pdf");
+        if (path == null || path.isEmpty()) {
+            call.reject("path is required");
+            return;
+        }
+        try {
+            File cacheDir = getContext().getCacheDir().getCanonicalFile();
+            File file = new File(cacheDir, path).getCanonicalFile();
+            // лише файли всередині кешу (захист від шляхів на кшталт ../)
+            if (!file.getPath().startsWith(cacheDir.getPath() + File.separator) || !file.isFile()) {
+                call.reject("File not found in cache", "NOT_FOUND");
+                return;
+            }
+            String authority = getContext().getPackageName() + ".fileprovider";
+            Uri uri = FileProvider.getUriForFile(getContext(), authority, file);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, mimeType);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("No app can open this file", "NO_APP");
+        } catch (Exception e) {
+            call.reject("Open failed: " + e.getMessage(), e);
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)

@@ -11,3 +11,9 @@ declare module 'pdfmake/build/vfs_fonts.js?raw' {
 interface ImportMeta {
   readonly env: { readonly DEV: boolean; readonly PROD: boolean; readonly MODE: string };
 }
+
+// Адреса файлу після збірки (Vite «?url»): воркер pdf.js для перегляду готового PDF
+declare module '*?url' {
+  const url: string;
+  export default url;
+}
