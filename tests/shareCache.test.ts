@@ -25,9 +25,11 @@ test('isLegacyShareFile: лише наші старі файли в корені
   for (const n of ['WebView', 'org.chromium.android_webview', 'image_manager_disk_cache', 'other.pdf', 'CVX.pdf', 'backup.json']) assert.ok(!isLegacyShareFile(n), n);
 });
 
-test('шлях у кеші: share/<назва>', () => {
+test('шлях у кеші: share/<назва>, і саме цю папку відкриває FileProvider', () => {
   assert.equal(shareCachePath('CV_Anna.pdf'), 'share/CV_Anna.pdf');
-  assert.equal(SHARE_DIR, 'share');
+  const xml = readFileSync('android/app/src/main/res/xml/file_paths.xml', 'utf8');
+  assert.match(xml, new RegExp(`<cache-path name="share" path="${SHARE_DIR}/" />`));
+  assert.doesNotMatch(xml, /external-path|files-path|root-path/);
 });
 
 test('«Відкрити» відкриває файл з тієї самої папки, куди його записано', () => {

@@ -153,7 +153,8 @@ test('SaveFilePlugin.open: FileProvider, лише кеш, ACTION_VIEW; мані�
   assert.match(java, /FLAG_GRANT_READ_URI_PERMISSION/);
   assert.match(java, /"NO_APP"/);
   const paths = read('android/app/src/main/res/xml/file_paths.xml');
-  assert.match(paths, /<cache-path /);
+  // з 1.0.5 FileProvider відкриває лише папку share/ у кеші (аудит PDF-09)
+  assert.deepEqual([...paths.matchAll(/<([a-z-]+-path) name="[^"]+" path="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`), ['cache-path share/']);
   const manifest = read('android/app/src/main/AndroidManifest.xml');
   assert.match(manifest, /android:authorities="\$\{applicationId\}\.fileprovider"/);
   assert.doesNotMatch(manifest, /<queries/);
