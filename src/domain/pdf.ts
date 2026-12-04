@@ -633,8 +633,13 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
   // режим «без клаузули»: ні лінії, ні тексту
   const clause = documentClause(cv);
   if (clause) {
-    content.push(rule(0.5, tpl === 'elegant' ? '#D9CFB8' : '#D5D9DF', [0, 18 * k, 0, 6]));
-    content.push({ text: clause, fontSize: 8, italics: true, color: '#666666' });
+    // лінія й клаузула — одним неподільним блоком: клаузула не розривається між сторінками (аудит PDF-12)
+    content.push({
+      stack: [rule(0.5, tpl === 'elegant' ? '#D9CFB8' : '#D5D9DF', [0, 0, 0, 6]), { text: clause, fontSize: 8, italics: true, color: '#666666' }],
+      // відступ — на блоці, як раніше на лінії: на початку сторінки pdfmake його не додає
+      margin: [0, 18 * k, 0, 0],
+      unbreakable: true,
+    });
   }
 
   /* ---------- вміст бічної колонки: окремі вузли, щоб залишок можна було перенести на наступну сторінку ---------- */
