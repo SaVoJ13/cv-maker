@@ -67,7 +67,9 @@ test('QR в кінці основної колонки, однаково в ус
       const cv = cvWithQr(tpl, lang);
       const content = buildPdfDocument(cv, PNG).content as PdfNode[];
       const idx = content.findIndex((n) => Array.isArray(n.columns) && JSON.stringify(n.columns).includes('"canvas"'));
-      assert.equal(idx, content.length - 3, `${tpl}/${lang}: QR перед лінією й застереженням RODO`);
+      // з 1.0.5 лінія й застереження RODO — один неподільний блок (PDF-12), QR — одразу перед ним
+      assert.equal(idx, content.length - 2, `${tpl}/${lang}: QR перед лінією й застереженням RODO`);
+      assert.equal(content.at(-1)!.unbreakable, true, `${tpl}/${lang}: останній — блок застереження`);
       // справжню розкладку (повільну) проганяємо для PL у всіх шаблонах і для EN у трьох
       if (lang === 'en' && !['classic', 'panel', 'elegant'].includes(tpl)) continue;
       const pages = await layoutPages(cv);
