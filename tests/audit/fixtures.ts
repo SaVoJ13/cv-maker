@@ -4,6 +4,7 @@
  */
 import { blankCv, sampleCv, list, lines, filledLanguages, filledExperience, filledEducation, dateRange, mainHas, documentClause } from '../../src/domain/cvOps.ts';
 import { extrasView } from '../../src/domain/extrasView.ts';
+import { printable } from '../../src/domain/glyphs.ts';
 import { DOC } from '../../src/domain/docText.ts';
 import { SIDEBAR } from '../../src/domain/templates.ts';
 import type { Cv, DocLang, TemplateId } from '../../src/domain/types.ts';
@@ -115,8 +116,10 @@ export function expectedTexts(cv: Cv): Expect[] {
   const has = mainHas(cv.tpl);
   const side = Boolean(SIDEBAR[cv.tpl]);
   const out: Expect[] = [];
+  // з 1.0.5 символи поза шрифтом (емодзі) не друкуються: очікуємо текст після printable (PDF-04)
   const add = (what: string, text: string, upperOk = false) => {
-    if (text.trim()) out.push({ what, text: text.trim(), upperOk });
+    const t = printable(text).trim();
+    if (t) out.push({ what, text: t, upperOk });
   };
   add('ім\'я', b.name, true);
   add('посада', b.title, true);

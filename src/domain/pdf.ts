@@ -1,4 +1,5 @@
 import { safeNamePart } from './fileName';
+import { printableCv } from './glyphs';
 import type { Cv, TemplateId } from './types';
 import { ACCENTS, DENSITY } from './constants';
 import { SIDEBAR } from './templates';
@@ -131,6 +132,8 @@ export function sideFit(pagesOfNode: (number[] | undefined)[], keepWithNext: boo
 }
 
 export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptions = {}): PdfDocDefinition {
+  // символи, яких немає у шрифті (емодзі), прибираємо: інакше в PDF порожні прямокутники (PDF-04)
+  cv = printableCv(cv);
   const L = DOC[cv.lang];
   const d = cv.data;
   const b = d.basics;
