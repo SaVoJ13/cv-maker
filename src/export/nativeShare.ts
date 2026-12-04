@@ -1,4 +1,6 @@
 import { bytesToBase64 } from './base64';
+import { shareCachePath } from '../domain/shareCache';
+import { cleanupShareCache } from './cacheCleanup';
 import { PdfStageError, errorText } from './errors';
 
 export type FilePayload = { kind: 'bytes'; bytes: Uint8Array } | { kind: 'text'; text: string };
@@ -13,6 +15,8 @@ export async function shareCacheFile(fileName: string, payload: FilePayload): Pr
   try {
     const { Share } = await import('@capacitor/share');
     await Share.share({ title: fileName, url: uri, dialogTitle: fileName });
+    // старі тимчасові файли (крім щойно записаного) — геть; помилки прибирання не заважають
+    void cleanupShareCache(fileName);
   } catch (e) {
     // Zamknięcie okna „Udostępnij” bez wyboru to nie błąd
     if (/cancel/i.test(errorText(e))) return;
@@ -20,14 +24,17 @@ export async function shareCacheFile(fileName: string, payload: FilePayload): Pr
   }
 }
 
-/** Записує файл у кеш застосунку (Directory.Cache) і повертає його URI. Помилка має етап save. */
+/**
+ * Записує файл у кеш застосунку, папку share/ (лише її FileProvider відкриває іншим програмам),
+ * і повертає його URI. Помилка має етап save.
+ */
 export async function writeCacheFile(fileName: string, payload: FilePayload): Promise<string> {
   try {
     const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
     const written =
       payload.kind === 'bytes'
-        ? await Filesystem.writeFile({ path: fileName, data: bytesToBase64(payload.bytes), directory: Directory.Cache })
-        : await Filesystem.writeFile({ path: fileName, data: payload.text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+        ? await Filesystem.writeFile({ path: shareCachePath(fileName), data: bytesToBase64(payload.bytes), directory: Directory.Cache, recursive: true })
+        : await Filesystem.writeFile({ path: shareCachePath(fileName), data: payload.text, directory: Directory.Cache, encoding: Encoding.UTF8, recursive: true });
     return written.uri;
   } catch (e) {
     throw new PdfStageError('save', e);

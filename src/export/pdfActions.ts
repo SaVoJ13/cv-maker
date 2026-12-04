@@ -3,6 +3,8 @@ import { openCacheFile } from './deviceFile';
 import { isNoAppError, isUnimplementedError } from './errors';
 import type { ExportedPdf } from './exportPdf';
 import { downloadBlob, shareCacheFile, writeCacheFile } from './nativeShare';
+import { cleanupShareCache } from './cacheCleanup';
+import { shareCachePath } from '../domain/shareCache';
 
 /**
  * Дії екрана «CV готове»: «Відкрити в PDF-програмі» і «Поділитися».
@@ -23,7 +25,8 @@ export async function openPdf(file: ExportedPdf): Promise<OpenOutcome> {
   if (Capacitor.isNativePlatform()) {
     await writeCacheFile(file.fileName, { kind: 'bytes', bytes: file.bytes });
     try {
-      await openCacheFile(file.fileName, MIME);
+      await openCacheFile(shareCachePath(file.fileName), MIME);
+      void cleanupShareCache(file.fileName);
       return 'opened';
     } catch (e) {
       if (isNoAppError(e)) return 'no-app';
