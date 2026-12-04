@@ -214,7 +214,7 @@ test('pdfFileName usuwa polskie znaki', () => {
   assert.equal(pdfFileName(cv), 'CV_Lukasz_Zolc_Aesn.pdf');
   cv.data.basics.name = '';
   cv.name = '???';
-  assert.equal(pdfFileName(cv), 'CV_cv.pdf');
+  assert.equal(pdfFileName(cv), 'CV.pdf');
 });
 
 test('reducer: dodawanie, duplikowanie, usuwanie i aktualizacja bez mutacji stanu', () => {

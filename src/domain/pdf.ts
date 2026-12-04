@@ -1,3 +1,4 @@
+import { safeNamePart } from './fileName';
 import type { Cv, TemplateId } from './types';
 import { ACCENTS, DENSITY } from './constants';
 import { SIDEBAR } from './templates';
@@ -666,15 +667,11 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
   };
 }
 
-/** Bezpieczna nazwa pliku: bez polskich znaków i spacji. */
+/**
+ * Безпечна назва файлу: «CV_Imie_Nazwisko.pdf» лише з A–Z, 0–9 і «_» (кирилиця транслітерується,
+ * ß → ss, ł → l…), не довша за 60 символів імені; якщо імені немає — «CV.pdf».
+ */
 export function pdfFileName(cv: Pick<Cv, 'name' | 'data'>): string {
-  const base = cv.data.basics.name || cv.name || 'CV';
-  const ascii = base
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ł/g, 'l')
-    .replace(/Ł/g, 'L')
-    .replace(/[^\w]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return `CV_${ascii || 'cv'}.pdf`;
+  const part = safeNamePart(cv.data.basics.name) || safeNamePart(cv.name);
+  return part ? `CV_${part}.pdf` : 'CV.pdf';
 }
