@@ -1,5 +1,5 @@
 /**
- * Польський словник інтерфейсу. Ключі беруться з цього об'єкта, а `en` і `uk` мають містити
+ * Польський словник інтерфейсу. Ключі беруться з цього об'єкта, а решта словників (en, uk, es, it, de, ru) мають містити
  * рівно ті самі ключі, тому відсутній переклад — це помилка компіляції.
  */
 export const pl = {
@@ -149,6 +149,7 @@ export const pl = {
   s_rodo: 'Klauzula RODO',
   rodo_current: 'Tylko ta rekrutacja',
   rodo_future: 'Ta i przyszłe rekrutacje',
+  rodo_none: 'Bez klauzuli',
   f_target: 'Stanowisko w klauzuli (opcjonalnie)',
   rodo_note:
     'Klauzula trafia na koniec dokumentu. Dane z art. 22¹ Kodeksu pracy pracodawca przetwarza bez Twojej zgody; zgoda dotyczy danych dodatkowych, np. zainteresowań. Dopasuj treść do wymagań pracodawcy.',
@@ -384,7 +385,8 @@ export const pl = {
   zoom_out: 'Pomniejsz',
   zoom_fit: 'Dopasuj',
   set_title: 'Ustawienia',
-  set_sub: 'Motyw i dane aplikacji.',
+  set_sub: 'Język, motyw i dane aplikacji.',
+  set_lang_desc: 'Menu i przyciski. Język samego CV wybierasz w edytorze: Wygląd → Język dokumentu.',
   set_theme_title: 'Motyw',
   set_theme_desc: 'Arkusz CV zawsze jest biały, niezależnie od motywu.',
   theme_system: 'Systemowy',

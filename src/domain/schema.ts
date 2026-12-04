@@ -1,5 +1,6 @@
 import type { Cv, UiLang } from './types';
 import { normalizeCv } from './cvOps';
+import { UI_LANGS } from './lang';
 
 /**
  * Версія формату збереженого стану (ключ `cvmaker.state`).
@@ -9,8 +10,8 @@ import { normalizeCv } from './cvOps';
  */
 export const CURRENT_SCHEMA = 2;
 
-/** Мови інтерфейсу, які вміємо читати зі збереження. */
-export const UI_LANGS: readonly UiLang[] = ['pl', 'uk', 'en'];
+/** Мови інтерфейсу, які вміємо читати зі збереження (список — у `lang.ts`). */
+export { UI_LANGS };
 
 /** Стан у пам'яті застосунку. На диск пишеться разом з `schema`. */
 export interface PersistedState {
@@ -36,6 +37,7 @@ export function migrateState(raw: unknown): PersistedState | null {
   const o = raw as Record<string, unknown>;
   if (!Array.isArray(o.cvs)) return null;
   const cvs = o.cvs.map(normalizeCv).filter((c): c is Cv => c !== null);
+  // старий запис без відомої мови: 'pl', як було до Спринту 7 (мову пристрою беремо лише при першому запуску)
   const ui = UI_LANGS.find((l) => l === o.ui) ?? 'pl';
   const currentId = typeof o.currentId === 'string' && cvs.some((c) => c.id === o.currentId) ? o.currentId : null;
   return { cvs, ui, currentId };

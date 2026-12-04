@@ -1,7 +1,7 @@
-/** Мова інтерфейсу: польська, українська (код uk) або англійська. */
-export type UiLang = 'pl' | 'uk' | 'en';
-/** Мова тексту самого документа CV (польська або англійська). */
-export type DocLang = 'pl' | 'en';
+/** Мова інтерфейсу: польська, англійська, іспанська, італійська, німецька, російська, українська (код uk). Список і назви — у `domain/lang.ts`. */
+export type UiLang = 'pl' | 'uk' | 'en' | 'es' | 'it' | 'de' | 'ru';
+/** Мова тексту самого документа CV (без української: документ іде роботодавцю в ЄС). */
+export type DocLang = 'pl' | 'en' | 'es' | 'it' | 'de' | 'ru';
 export type TemplateId =
   | 'classic'
   | 'modern'
@@ -46,7 +46,8 @@ export type IndustryId =
   | 'students';
 /** Форма фото. Для старих CV за замовчуванням circle, як було до цього. */
 export type PhotoShape = 'square' | 'rounded' | 'circle';
-export type RodoMode = 'current' | 'future';
+/** Клаузула про згоду: для цієї рекрутації, також для майбутніх, або без клаузули (`none`, Спринт 7). */
+export type RodoMode = 'current' | 'future' | 'none';
 export type LangLevel = 'native' | 'C2' | 'C1' | 'B2' | 'B1' | 'A2' | 'A1';
 
 export interface Basics {

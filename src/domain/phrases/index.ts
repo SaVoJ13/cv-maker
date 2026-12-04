@@ -1,4 +1,5 @@
-import type { DocLang, UiLang } from '../types';
+import { DOC_LANGS, UI_LANGS } from '../lang';
+import type { BasePhrase, PhraseTr } from './make';
 import { CONSTRUCTION } from './construction';
 import { DRIVERS } from './drivers';
 import { IT } from './it';
@@ -7,13 +8,17 @@ import { OFFICE } from './office';
 import { PRODUCTION_CNC } from './production_cnc';
 import { RETAIL_FOOD } from './retail_food';
 import { STUDENTS } from './students';
+import { DE } from './tr/de';
+import { ES } from './tr/es';
+import { IT_TR } from './tr/it';
+import { RU } from './tr/ru';
 import { INDUSTRY_IDS, PHRASE_SECTIONS, type IndustryId, type Phrase, type PhraseSection } from './types';
 
 export { INDUSTRY_IDS, PHRASE_SECTIONS };
 export type { IndustryId, Phrase, PhraseSection };
 
-/** Усі фрази. Файли галузей підключаються тут. */
-export const ALL_PHRASES: readonly Phrase[] = [
+/** Базові фрази (pl/uk/en) з файлів галузей. Файли галузей підключаються тут. */
+export const BASE_PHRASES: readonly BasePhrase[] = [
   ...LOGISTICS,
   ...DRIVERS,
   ...CONSTRUCTION,
@@ -23,6 +28,28 @@ export const ALL_PHRASES: readonly Phrase[] = [
   ...RETAIL_FOOD,
   ...STUDENTS,
 ];
+
+/** Переклади фраз на мови, додані в Спринті 7. Кожна мова — один файл у `tr/`. */
+export const PHRASE_TR = { es: ES, it: IT_TR, de: DE, ru: RU } as const satisfies Record<string, PhraseTr>;
+
+/**
+ * Повна фраза всіма мовами. Якщо перекладу немає (не має траплятися: це ловить тест), береться англійський текст,
+ * щоб застосунок не ламався.
+ */
+export function withTranslations(p: BasePhrase, tr: Record<keyof typeof PHRASE_TR, PhraseTr> = PHRASE_TR): Phrase {
+  const pick = (l: keyof typeof PHRASE_TR) => tr[l][p.id] ?? [p.title.en, p.text.en];
+  const [es, it, de, ru] = (['es', 'it', 'de', 'ru'] as const).map(pick);
+  return {
+    id: p.id,
+    industry: p.industry,
+    section: p.section,
+    title: { ...p.title, es: es[0], it: it[0], de: de[0], ru: ru[0] },
+    text: { ...p.text, es: es[1], it: it[1], de: de[1], ru: ru[1] },
+  };
+}
+
+/** Усі фрази всіма мовами. */
+export const ALL_PHRASES: readonly Phrase[] = BASE_PHRASES.map((p) => withTranslations(p));
 
 export function phrasesFor(
   industry: IndustryId,
@@ -35,9 +62,6 @@ export function phrasesFor(
 export function findPhrase(id: string, list: readonly Phrase[] = ALL_PHRASES): Phrase | undefined {
   return list.find((p) => p.id === id);
 }
-
-const UI_LANGS: UiLang[] = ['pl', 'uk', 'en'];
-const DOC_LANGS: DocLang[] = ['pl', 'en'];
 
 /** Перевірка набору фраз: повертає список проблем (порожній = усе гаразд). */
 export function validatePhrases(list: readonly Phrase[]): string[] {
@@ -67,5 +91,20 @@ export function missingCoverage(list: readonly Phrase[] = ALL_PHRASES, min = 3):
       const n = phrasesFor(i, s, list).length;
       if (n < min) out.push(`${i}/${s}: ${n}`);
     }
+  return out;
+}
+
+/** Перевірка перекладів: кожна базова фраза має переклад кожною мовою, і немає зайвих id (помилка в ключі). */
+export function missingTranslations(base: readonly BasePhrase[] = BASE_PHRASES): string[] {
+  const out: string[] = [];
+  const ids = new Set(base.map((p) => p.id));
+  for (const [lang, tr] of Object.entries(PHRASE_TR) as [string, PhraseTr][]) {
+    for (const id of ids) {
+      const t = tr[id];
+      if (!t) out.push(`${lang}: немає ${id}`);
+      else if (!t[0].trim() || !t[1].trim()) out.push(`${lang}: порожній переклад ${id}`);
+    }
+    for (const id of Object.keys(tr)) if (!ids.has(id)) out.push(`${lang}: зайвий id ${id}`);
+  }
   return out;
 }

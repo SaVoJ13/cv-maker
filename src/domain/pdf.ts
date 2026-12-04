@@ -581,8 +581,12 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     });
   }
 
-  content.push(rule(0.5, tpl === 'elegant' ? '#D9CFB8' : '#D5D9DF', [0, 18 * k, 0, 6]));
-  content.push({ text: documentClause(cv), fontSize: 8, italics: true, color: '#666666' });
+  // режим «без клаузули»: ні лінії, ні тексту
+  const clause = documentClause(cv);
+  if (clause) {
+    content.push(rule(0.5, tpl === 'elegant' ? '#D9CFB8' : '#D5D9DF', [0, 18 * k, 0, 6]));
+    content.push({ text: clause, fontSize: 8, italics: true, color: '#666666' });
+  }
 
   /* ---------- tło: kolorowe prostokąty i paski boczne (zawartość paska tylko na pierwszej stronie) ---------- */
   const layers = (currentPage: number): Node[] => {

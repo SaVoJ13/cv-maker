@@ -148,6 +148,7 @@ export const en: Record<MsgKey, string> = {
   s_rodo: 'GDPR (RODO) clause',
   rodo_current: 'This recruitment only',
   rodo_future: 'This and future recruitments',
+  rodo_none: 'No clause',
   f_target: 'Position in the clause (optional)',
   rodo_note:
     'The clause goes at the end of the document. Polish employers may process the data listed in art. 22¹ of the Labour Code without consent; consent covers extra data such as interests. Adjust the wording to the employer’s requirements.',
@@ -383,7 +384,8 @@ export const en: Record<MsgKey, string> = {
   zoom_out: 'Zoom out',
   zoom_fit: 'Fit',
   set_title: 'Settings',
-  set_sub: 'Theme and app data.',
+  set_sub: 'Language, theme and app data.',
+  set_lang_desc: 'Menus and buttons. You choose the language of the CV itself in the editor: Style → Document language.',
   set_theme_title: 'Theme',
   set_theme_desc: 'The CV sheet is always white, whatever the theme.',
   theme_system: 'System',
