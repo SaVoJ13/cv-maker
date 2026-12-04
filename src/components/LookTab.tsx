@@ -4,6 +4,7 @@ import { shapeRadiusCss } from '../domain/photo';
 import { ACCENT_IDS, ACCENTS, DENSITY_IDS } from '../domain/constants';
 import { TEMPLATES, TEMPLATE_META } from '../domain/templates';
 import { qualityChecks } from '../domain/quality';
+import { DOC_LANGS, LANG_NATIVE_NAME, rodoAfterLangChange } from '../domain/lang';
 import { AtsMatchButton } from './AtsMatch';
 import { RecruiterTips } from './RecruiterTips';
 import { useStore } from '../store/StoreProvider';
@@ -135,18 +136,17 @@ export function LookTab({ cv, update, pages, onChangeTemplate }: TabProps & { pa
       <section className="sec">
         <h3>{t('s_dlang')}</h3>
         <Segmented<DocLang>
-          className="full"
+          className="full seg-wrap"
           label={t('s_dlang')}
           value={cv.lang}
           onChange={(v) =>
             update((x) => {
+              // клаузула переходить на типове значення нової мови, якщо користувач її не змінював
+              x.rodo = rodoAfterLangChange(x.rodo, x.lang, v);
               x.lang = v;
             })
           }
-          options={[
-            { value: 'pl', label: 'Polski' },
-            { value: 'en', label: 'English' },
-          ]}
+          options={DOC_LANGS.map((l) => ({ value: l, label: LANG_NATIVE_NAME[l] }))}
         />
       </section>
 

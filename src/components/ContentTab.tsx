@@ -761,7 +761,7 @@ export function ContentTab({ cv, update, open, onOpen }: TabProps & { open: Sect
 
       <Section {...sec('rodo')}>
         <div className="radios" role="radiogroup" aria-label={t('s_rodo')}>
-          {(['current', 'future'] as RodoMode[]).map((v) => (
+          {(['current', 'future', 'none'] as RodoMode[]).map((v) => (
             <label className="chk" htmlFor={`rodo_${v}`} key={v}>
               <input
                 id={`rodo_${v}`}
@@ -775,20 +775,23 @@ export function ContentTab({ cv, update, open, onOpen }: TabProps & { open: Sect
                   })
                 }
               />
-              <span>{t(v === 'current' ? 'rodo_current' : 'rodo_future')}</span>
+              <span>{t(`rodo_${v}`)}</span>
             </label>
           ))}
         </div>
-        <Field
-          id="rodoTarget"
-          label={t('f_target')}
-          value={cv.rodoTarget}
-          onChange={(v) =>
-            update((x) => {
-              x.rodoTarget = v;
-            })
-          }
-        />
+        {/* без клаузули поле посади нічого не змінює, тому ховаємо його (значення зберігається) */}
+        {cv.rodo === 'none' ? null : (
+          <Field
+            id="rodoTarget"
+            label={t('f_target')}
+            value={cv.rodoTarget}
+            onChange={(v) =>
+              update((x) => {
+                x.rodoTarget = v;
+              })
+            }
+          />
+        )}
         <p className="hint">{t('rodo_note')}</p>
       </Section>
     </div>

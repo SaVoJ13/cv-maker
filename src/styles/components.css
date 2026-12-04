@@ -324,6 +324,18 @@ select {
 .seg.full button {
   flex: 1;
 }
+/* Довгий список (мови): сітка, що сама переноситься в кілька рядків; на 320 px — дві колонки */
+.seg.seg-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  border-radius: var(--r-lg, 16px);
+}
+.seg.seg-wrap button {
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
 @media (pointer: coarse), (max-width: 959px) {
   .seg button {
     min-height: var(--touch);

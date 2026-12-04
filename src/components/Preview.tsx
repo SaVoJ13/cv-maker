@@ -31,7 +31,7 @@ export function Preview({ cv, onPages, onPhotoCrop, action, onStart }: PreviewPr
   /* Pusty dokument to prawie pusty arkusz, więc pokazujemy wzór wybranego szablonu z danymi przykładowymi. */
   const shown = useMemo(() => {
     if (!blank) return cv;
-    const s = sampleCv();
+    const s = sampleCv(cv.lang);
     return { ...s, example: false, tpl: cv.tpl, accent: cv.accent, density: cv.density, lang: cv.lang };
   }, [blank, cv]);
   const stageRef = useRef<HTMLDivElement>(null);

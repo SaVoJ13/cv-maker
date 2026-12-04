@@ -53,6 +53,11 @@
 .set-ctl {
   max-width: 100%;
 }
+/* Рядок із довгим елементом керування (мови): елемент на всю ширину під текстом */
+.set-row-wide .set-ctl {
+  grid-column: 2 / -1;
+  width: 100%;
+}
 .backup .row {
   display: flex;
   flex-wrap: wrap;
@@ -64,13 +69,14 @@
     grid-template-columns: 48px minmax(0, 1fr);
     padding: 16px;
   }
-  .set-ctl {
+  .set-ctl,
+  .set-row-wide .set-ctl {
     grid-column: 1 / -1;
   }
-  .set-ctl .seg {
+  .set-ctl .seg:not(.seg-wrap) {
     display: flex;
   }
-  .set-ctl .seg button {
+  .set-ctl .seg:not(.seg-wrap) button {
     flex: 1;
     padding: 0 8px;
   }
@@ -79,5 +85,9 @@
   }
   .backup .row .btn {
     flex: 1 1 200px;
+    /* довгі підписи (de, es) переносяться, а не розширюють сторінку на вузькому екрані */
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
   }
 }

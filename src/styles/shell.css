@@ -49,10 +49,6 @@
   /* lekko „przekrzywiona teczka" */
   transform: rotate(-4deg);
 }
-.lang-seg {
-  flex: none;
-}
-
 /* ---------- nawigacja ---------- */
 .nav {
   position: fixed;
@@ -167,14 +163,6 @@
   .brand-name {
     font-size: 13px;
     letter-spacing: 0;
-  }
-  .lang-seg {
-    flex-direction: column;
-    border-radius: 22px;
-  }
-  .lang-seg button {
-    min-width: 44px;
-    padding: 0;
   }
   .nav {
     inset: 50% auto auto 0;

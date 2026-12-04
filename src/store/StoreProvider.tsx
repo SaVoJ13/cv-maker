@@ -3,6 +3,7 @@ import type { Cv, UiLang } from '../domain/types';
 import { blankCv, sampleCv } from '../domain/cvOps';
 import { planImport } from '../domain/backup';
 import { translate, type MsgKey } from '../domain/i18n';
+import { defaultDocLang, detectUiLang } from '../domain/lang';
 import { browserStorage, loadState, saveState } from './persist';
 import { reducer, type State } from './reducer';
 
@@ -28,8 +29,21 @@ const Ctx = createContext<Store | null>(null);
 export type SaveStatus = 'saved' | 'saving' | 'error';
 const SaveCtx = createContext<SaveStatus>('saved');
 
+/** Мови пристрою в порядку пріоритету (navigator.languages, запасний navigator.language). */
+function deviceLangs(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  return navigator.languages?.length ? navigator.languages : [navigator.language];
+}
+
+/**
+ * Збережений стан має пріоритет: мова, яку користувач уже обрав, ніколи не перезаписується.
+ * Лише при першому запуску (збереження немає) мову інтерфейсу беремо з мови пристрою, запасна англійська.
+ */
 function initialState(): State {
-  return loadState(browserStorage()) ?? { cvs: [sampleCv()], ui: 'pl', currentId: null };
+  const saved = loadState(browserStorage());
+  if (saved) return saved;
+  const ui = detectUiLang(deviceLangs());
+  return { cvs: [sampleCv(defaultDocLang(ui))], ui, currentId: null };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -84,7 +98,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setUi: (lang) => dispatch({ type: 'ui', lang }),
       select: (id) => dispatch({ type: 'select', id }),
       create: (opts) => {
-        const cv = blankCv('pl', t('untitled'), opts);
+        const cv = blankCv(defaultDocLang(state.ui), t('untitled'), opts);
         dispatch({ type: 'add', cv });
         return cv.id;
       },
