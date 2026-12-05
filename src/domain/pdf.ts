@@ -132,6 +132,16 @@ export function sideFit(pagesOfNode: (number[] | undefined)[], keepWithNext: boo
 }
 
 /**
+ * Розрядка (characterSpacing) не більша за 6 % розміру шрифту: інакше pdf.js (Firefox, переглядачі),
+ * pdfminer (частина ATS) і pdftotext копіюють заголовок як «P O D S U M…». Межу знайдено
+ * експериментом tests/audit/spacing-experiment.ts (ламається з ~6,5 %; PDF-10).
+ */
+export const TRACK_MAX = 0.06;
+export function track(spacing: number, fontSize: number): number {
+  return Math.min(spacing, Math.round(fontSize * TRACK_MAX * 100) / 100);
+}
+
+/**
  * Мінімально змінений колір тексту fg на тлі bg: якщо контраст уже ≥ 4,7:1 (WCAG 4,5 + запас на згладжування й рендер),
  * колір той самий; інакше крок за кроком (1 %) змішуємо його з toward (білим для світлого тексту, чорним для сірого).
  */
@@ -238,9 +248,9 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       bleed(
         NIGHT,
         stackOf(
-          { text: b.name.toUpperCase(), fontSize: 25, bold: true, color: '#ffffff', characterSpacing: 1.2 },
+          { text: b.name.toUpperCase(), fontSize: 25, bold: true, color: '#ffffff', characterSpacing: track(1.2, 25) },
           b.title.toUpperCase(),
-          { fontSize: 11.5, color: '#D9DEE5', characterSpacing: 1.2 },
+          { fontSize: 11.5, color: '#D9DEE5', characterSpacing: track(1.2, 11.5) },
           '#C9CED6',
           '#B4BAC3',
         ),
@@ -254,7 +264,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
         stackOf(
           { text: b.name, fontSize: 26, bold: true, color: '#ffffff' },
           b.title.toUpperCase(),
-          { fontSize: 11.5, color: '#E3E7EC', characterSpacing: 1.2 },
+          { fontSize: 11.5, color: '#E3E7EC', characterSpacing: track(1.2, 11.5) },
           '#D3D8DF',
           '#BFC6CF',
         ),
@@ -269,7 +279,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
     content.push(
       bleed(
         tint(ac),
-        stackOf({ text: b.name, fontSize: 26, bold: true, color: INK }, b.title.toUpperCase(), { fontSize: 11.5, bold: true, color: ac, characterSpacing: 1.1 }, '#444444', GREY),
+        stackOf({ text: b.name, fontSize: 26, bold: true, color: INK }, b.title.toUpperCase(), { fontSize: 11.5, bold: true, color: ac, characterSpacing: track(1.1, 11.5) }, '#444444', GREY),
         { h: 14, color: ac, top: true },
       ),
     );
@@ -279,7 +289,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
     content.push(rule(0.8, '#D5D9DF', [0, 8, 0, 0]));
   } else if (tpl === 'elegant') {
     const mid = contentW / 2;
-    content.push({ text: b.name.toUpperCase(), fontSize: 22, characterSpacing: 3.5, alignment: 'center', color: INK });
+    content.push({ text: b.name.toUpperCase(), fontSize: 22, characterSpacing: track(3.5, 22), alignment: 'center', color: INK });
     if (b.title) content.push({ text: b.title, fontSize: 12.5, italics: true, color: ac, alignment: 'center', margin: [0, 4, 0, 0] });
     content.push({
       canvas: [
@@ -341,7 +351,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       text: minimal ? b.name.toUpperCase() : b.name,
       fontSize: minimal ? 21 : 25,
       bold: !minimal,
-      characterSpacing: minimal ? 2.5 : 0,
+      characterSpacing: minimal ? track(2.5, 21) : 0,
       alignment,
       color: INK,
     });
@@ -359,11 +369,11 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
     switch (tpl) {
       case 'classic':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.1, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.1, 10.5), margin: [0, top, 0, 2] },
           rule(1, ac, [0, 0, 0, 6]),
         ];
       case 'modern':
-        return [{ text: up, fontSize: 11, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 5] }];
+        return [{ text: up, fontSize: 11, bold: true, color: ac, characterSpacing: track(1.2, 11), margin: [0, top, 0, 5] }];
       case 'panel':
         return [
           { text, fontSize: 12.5, bold: true, color: INK, margin: [0, top, 0, 3] },
@@ -371,27 +381,27 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
         ];
       case 'creative':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.2, 10.5), margin: [0, top, 0, 2] },
           rule(1.6, ac, [0, 0, 0, 6]),
         ];
       case 'nordic':
         return [
-          { text: up, fontSize: 10, bold: true, color: ac, characterSpacing: 1.3, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10, bold: true, color: ac, characterSpacing: track(1.3, 10), margin: [0, top, 0, 2] },
           rule(0.7, '#D5D9DF', [0, 0, 0, 6]),
         ];
       case 'technical':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: 1.2, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: track(1.2, 10.5), margin: [0, top, 0, 2] },
           rule(2.5, ac, [0, 2, 0, 6], 28),
         ];
       case 'ats':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: '#000000', characterSpacing: 1, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: '#000000', characterSpacing: track(1, 10.5), margin: [0, top, 0, 2] },
           rule(0.6, '#8A8F96', [0, 0, 0, 6]),
         ];
       case 'executive':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.2, 10.5), margin: [0, top, 0, 2] },
           rule(2.5, GOLD, [0, 2, 0, 6], 36),
         ];
       case 'bold':
@@ -399,7 +409,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
           {
             columns: [
               { width: 12, canvas: [{ type: 'rect', x: 0, y: 2.5, w: 7, h: 7, color: ac }] },
-              { width: '*', text: up, fontSize: 11, bold: true, color: NIGHT, characterSpacing: 1.2 },
+              { width: '*', text: up, fontSize: 11, bold: true, color: NIGHT, characterSpacing: track(1.2, 11) },
             ],
             margin: [0, top, 0, 6],
           },
@@ -409,7 +419,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
           {
             columns: [
               { width: 9, canvas: [{ type: 'rect', x: 0, y: 0, w: 4, h: 13, color: ac }] },
-              { width: '*', text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: 1.2 },
+              { width: '*', text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: track(1.2, 10.5) },
             ],
             margin: [0, top, 0, 6],
           },
@@ -417,7 +427,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       case 'student':
         return [
           {
-            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.1 }]] },
+            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.1, 10.5) }]] },
             layout: {
               hLineWidth: () => 0,
               vLineWidth: () => 0,
@@ -433,7 +443,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       case 'trades':
         return [
           {
-            table: { widths: ['auto'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.1 }]] },
+            table: { widths: ['auto'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.1, 10.5) }]] },
             layout: {
               hLineWidth: () => 1.2,
               vLineWidth: () => 1.2,
@@ -450,7 +460,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       case 'industrial':
         return [
           {
-            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: '#ffffff', characterSpacing: 1.2 }]] },
+            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: '#ffffff', characterSpacing: track(1.2, 10.5) }]] },
             layout: {
               hLineWidth: () => 0,
               vLineWidth: () => 0,
@@ -466,7 +476,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       case 'elegant': {
         const mid = contentW / 2;
         return [
-          { text: up, fontSize: 10.5, color: ac, characterSpacing: 2.4, alignment: 'center', margin: [0, top, 0, 3] },
+          { text: up, fontSize: 10.5, color: ac, characterSpacing: track(2.4, 10.5), alignment: 'center', margin: [0, top, 0, 3] },
           {
             canvas: [{ type: 'line', x1: mid - 22, y1: 0, x2: mid + 22, y2: 0, lineWidth: 0.8, lineColor: GOLD_LINE }],
             margin: [0, 0, 0, 7],
@@ -475,7 +485,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
       }
       default:
         return [
-          { text: up, fontSize: 9, color: GREY, characterSpacing: 1.8, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 9, color: GREY, characterSpacing: track(1.8, 9), margin: [0, top, 0, 2] },
           rule(0.5, '#BFC5CC', [0, 0, 0, 6]),
         ];
     }
@@ -672,7 +682,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
         add({ text, fontSize: 11, bold: true, color: '#ffffff', margin: [0, top, 0, 3] }, true);
         add(rule(tpl === 'creative' ? 1.6 : 0.8, tpl === 'creative' ? ac : '#ffffff', [0, 0, 0, 7], sideInnerW), true);
       } else {
-        add({ text: text.toUpperCase(), fontSize: 9.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 3] }, true);
+        add({ text: text.toUpperCase(), fontSize: 9.5, bold: true, color: ac, characterSpacing: track(1.2, 9.5), margin: [0, top, 0, 3] }, true);
         add(rule(0.8, ac, [0, 0, 0, 7], sideInnerW), true);
       }
     };
