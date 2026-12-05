@@ -3,7 +3,7 @@ import { printableCv } from './glyphs';
 import type { Cv, TemplateId } from './types';
 import { ACCENTS, DENSITY } from './constants';
 import { SIDEBAR } from './templates';
-import { tint } from './color';
+import { contrastRatio, mixHex, tint } from './color';
 import { DOC } from './docText';
 import { extrasView } from './extrasView';
 import { qrView } from './qrView';
@@ -131,6 +131,16 @@ export function sideFit(pagesOfNode: (number[] | undefined)[], keepWithNext: boo
   return Math.max(1, n);
 }
 
+/**
+ * Мінімально змінений колір тексту fg на тлі bg: якщо контраст уже ≥ 4,7:1 (WCAG 4,5 + запас на згладжування й рендер),
+ * колір той самий; інакше крок за кроком (1 %) змішуємо його з toward (білим для світлого тексту, чорним для сірого).
+ */
+export function readable(fg: string, bg: string, toward = '#FFFFFF', min = 4.7): string {
+  let c = fg;
+  for (let t = 0.01; contrastRatio(c, bg) < min && t <= 1; t += 0.01) c = mixHex(fg, toward, t);
+  return c;
+}
+
 export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptions = {}): PdfDocDefinition {
   // символи, яких немає у шрифті (емодзі), прибираємо: інакше в PDF порожні прямокутники (PDF-04)
   cv = printableCv(cv);
@@ -205,7 +215,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
   };
 
   if (tpl === 'modern') {
-    const stack = stackOf({ text: b.name, fontSize: 24, bold: true, color: '#ffffff' }, b.title, { fontSize: 12.5, color: '#ffffff' }, '#E9EEF3', '#D5DDE6');
+    const stack = stackOf({ text: b.name, fontSize: 24, bold: true, color: '#ffffff' }, b.title, { fontSize: 12.5, color: '#ffffff' }, readable('#E9EEF3', ac), readable('#D5DDE6', ac));
     const cell: Node = photo ? { columns: [{ width: '*', stack }, photoNode(headD)], columnGap: 16 } : { stack };
     content.push({
       table: { widths: ['*'], body: [[cell]] },
@@ -221,7 +231,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
     });
   } else if (tpl === 'executive') {
     content.push(
-      bleed(ac, stackOf({ text: b.name, fontSize: 25, bold: true, color: GOLD_LIGHT }, b.title, { fontSize: 12.5, color: '#ffffff' }, '#EEF2F7', '#D5DDE6')),
+      bleed(ac, stackOf({ text: b.name, fontSize: 25, bold: true, color: GOLD_LIGHT }, b.title, { fontSize: 12.5, color: '#ffffff' }, readable('#EEF2F7', ac), readable('#D5DDE6', ac))),
     );
   } else if (tpl === 'bold') {
     content.push(
@@ -656,7 +666,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
     };
     const light = tpl !== 'nordic';
     const textColor = light ? '#ffffff' : INK;
-    const subColor = light ? '#E6EAF0' : '#444444';
+    const subColor = light ? readable('#E6EAF0', tpl === 'creative' ? CREATIVE_SIDE : ac) : '#444444';
     const sideHeading = (text: string, top: number) => {
       if (light) {
         add({ text, fontSize: 11, bold: true, color: '#ffffff', margin: [0, top, 0, 3] }, true);
@@ -742,7 +752,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptio
     info: { title: `CV ${b.name}`.trim(), author: b.name, subject: 'CV' },
     footer: (currentPage, pageCount) =>
       pageCount > 1
-        ? { text: `${currentPage} / ${pageCount}`, alignment: 'center', fontSize: 8, color: '#999999', margin: [0, 14, 0, 0] }
+        ? { text: `${currentPage} / ${pageCount}`, alignment: 'center', fontSize: 8, color: readable('#999999', tpl === 'elegant' ? CREAM : '#FFFFFF', '#000000'), margin: [0, 14, 0, 0] }
         : { text: '', fontSize: 1 },
     ...(needsBackground ? { background: (currentPage: number) => ({ stack: layers(currentPage) }) } : {}),
     ...(side ? { sideKeep } : {}),
