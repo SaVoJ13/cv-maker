@@ -25,13 +25,18 @@ const GOOGLE_SAMPLE_PUBLISHER = 'ca-app-pub-3940256099942544';
 
 /**
  * Проблеми конфігурації для профілю (порожній масив = усе гаразд).
- * dev: без вимог. closed: замок і реклами ввімкнені, testAds може бути true. production: ще й testAds: false.
+ * dev: без вимог.
+ * closed і production: дозволено лише два стани —
+ *   «замок і реклами разом» (gatingEnabled + adsEnabled) або «ні замка, ні реклам» (випуск без реклами).
+ *   Замок без реклам заборонено: експорт PDF тоді можна відкрити лише покупкою Pass.
+ *   Реклами без замка теж заборонено: їх ніде не показують.
+ * closed: testAds може бути true. production: завжди testAds: false і жодних тестових ID Google.
  */
 export function configProblems(profile: BuildProfile, cfg: MonetizationConfig): string[] {
   if (profile === 'dev') return [];
   const out: string[] = [];
-  if (!cfg.gatingEnabled) out.push('gatingEnabled має бути true (замок експорту)');
-  if (!cfg.adsEnabled) out.push('adsEnabled має бути true (реклами)');
+  if (cfg.gatingEnabled && !cfg.adsEnabled) out.push('gatingEnabled без adsEnabled: експорт PDF відкривається лише покупкою Pass (увімкніть реклами або вимкніть замок)');
+  if (!cfg.gatingEnabled && cfg.adsEnabled) out.push('adsEnabled без gatingEnabled: реклами ніде не показуються (увімкніть замок або вимкніть реклами)');
   if (profile === 'production') {
     if (cfg.testAds) out.push('testAds має бути false у виробничій збірці');
     for (const id of [cfg.admobAppId, cfg.rewardedAdUnitId]) {

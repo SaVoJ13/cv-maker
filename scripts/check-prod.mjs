@@ -43,7 +43,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const modes = args.filter((a) => a === 'closed' || a === 'production');
   const profiles = modes.length ? modes : ['closed', 'production'];
   let failed = false;
-  console.log(`testAds зараз: ${MONETIZATION.testAds}`);
+  console.log(`testAds зараз: ${MONETIZATION.testAds}; adsEnabled: ${MONETIZATION.adsEnabled}; gatingEnabled: ${MONETIZATION.gatingEnabled}`);
   for (const mode of profiles) {
     const out = mkdtempSync(join(tmpdir(), `cvmaker-${mode}-`));
     try {

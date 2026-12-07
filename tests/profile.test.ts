@@ -19,11 +19,38 @@ test('production: testAds:true провалюється, testAds:false прох�
   assert.doesNotThrow(() => assertProductionConfig(GOOD));
 });
 
-test('closed дозволяє testAds:true, але вимагає замок і реклами; dev без вимог', () => {
+test('closed дозволяє testAds:true; замок і реклами — лише разом; dev без вимог', () => {
   assert.deepEqual(configProblems('closed', { ...GOOD, testAds: true }), []);
   assert.equal(configProblems('closed', { ...GOOD, gatingEnabled: false }).length, 1);
   assert.equal(configProblems('closed', { ...GOOD, adsEnabled: false }).length, 1);
+  assert.deepEqual(configProblems('closed', { ...GOOD, gatingEnabled: false, adsEnabled: false }), []);
   assert.deepEqual(configProblems('dev', { ...GOOD, testAds: true, gatingEnabled: false, adsEnabled: false }), []);
+});
+
+const NO_ADS: MonetizationConfig = { ...GOOD, gatingEnabled: false, adsEnabled: false };
+
+test('production без реклами: «ні замка, ні реклам» проходить', () => {
+  assert.deepEqual(configProblems('production', NO_ADS), []);
+  assert.doesNotThrow(() => assertProductionConfig(NO_ADS));
+});
+
+test('production: замок без реклам заборонено (PDF лише за Pass)', () => {
+  const p = configProblems('production', { ...GOOD, adsEnabled: false });
+  assert.equal(p.length, 1);
+  assert.match(p[0]!, /gatingEnabled без adsEnabled/);
+  assert.throws(() => assertProductionConfig({ ...GOOD, adsEnabled: false }), /Pass/);
+});
+
+test('production: реклами без замка заборонено', () => {
+  const p = configProblems('production', { ...GOOD, gatingEnabled: false });
+  assert.equal(p.length, 1);
+  assert.match(p[0]!, /adsEnabled без gatingEnabled/);
+});
+
+test('production без реклами: testAds:true і тестові ID Google однаково заборонені', () => {
+  assert.equal(configProblems('production', { ...NO_ADS, testAds: true }).length, 1);
+  assert.equal(configProblems('production', { ...NO_ADS, admobAppId: 'ca-app-pub-3940256099942544~3347511713' }).length, 1);
+  assert.equal(configProblems('production', { ...NO_ADS, rewardedAdUnitId: 'ca-app-pub-3940256099942544/5224354917' }).length, 1);
 });
 
 test('production: тестові ідентифікатори Google забороняються', () => {
@@ -36,4 +63,8 @@ test('поточна конфігурація підходить для closed �
   assert.deepEqual(configProblems('closed', MONETIZATION), []);
   assert.deepEqual(configProblems('dev', MONETIZATION), []);
   assert.equal(configProblems('production', MONETIZATION).length > 0, MONETIZATION.testAds);
+});
+
+test('поточна конфігурація: замок і реклами або обидва ввімкнені, або обидва вимкнені', () => {
+  assert.equal(MONETIZATION.gatingEnabled, MONETIZATION.adsEnabled);
 });
