@@ -8,8 +8,8 @@
 Довжину кожного тексту перевірено (вказано в дужках).
 
 Правила, яких дотримано (з `docs/play-console.md`): назва застосунку така сама — «CV Maker»; немає формулювання
-«усе працює офлайн» (редагувати можна без інтернету, а завантаження PDF потребує реклами або Pass); Pass описано як
-одноразову покупку на 30 днів без автоматичного поновлення; ціну не вказано (її показує Google Play).
+«усе працює офлайн»; з версії 1.0.6 завантаження PDF описано нейтрально (безкоштовно, без реєстрації), без згадок реклами й Pass
+(якщо рекламу ввімкнуть знову, оновіть описи за `docs/enabling-ads-checklist.md`); ціну не вказано (її показує Google Play).
 Перед публікацією тексти бажано дати носієві (див. `docs/translation-review.md`).
 
 ---
@@ -21,7 +21,7 @@
 **Descripción breve** (75):
 Crea tu CV en minutos: 15 plantillas, foto, cláusula RGPD y PDF en tu móvil
 
-**Descripción completa** (1794):
+**Descripción completa** (1729):
 CV Maker te ayuda a preparar un CV claro y profesional directamente en el teléfono, sin crear ninguna cuenta.
 
 PLANTILLAS PARA CADA PERFIL
@@ -51,7 +51,7 @@ TUS DATOS SE QUEDAN CONTIGO
 
 DESCARGA DEL PDF
 • El PDF se crea en tu teléfono y puedes guardarlo o compartirlo
-• Para descargarlo, mira 2 anuncios o compra el Pass de 30 días: sin anuncios ni límite de PDF, sin renovación automática
+• La descarga del PDF es gratuita y no requiere registro
 
 CV Maker no garantiza superar ningún sistema ATS: la puntuación es orientativa. Revisa siempre que todo lo que escribes sea cierto.
 
@@ -67,7 +67,7 @@ Novedad: la app y tus CV ahora también en español, italiano, alemán y ruso. F
 **Descrizione breve** (80):
 Il tuo CV in pochi minuti: 15 modelli, foto, clausola privacy e PDF sul telefono
 
-**Descrizione completa** (1794):
+**Descrizione completa** (1720):
 CV Maker ti aiuta a preparare un curriculum chiaro e professionale direttamente sul telefono, senza creare alcun account.
 
 MODELLI PER OGNI PROFILO
@@ -97,7 +97,7 @@ I TUOI DATI RESTANO CON TE
 
 DOWNLOAD DEL PDF
 • Il PDF viene creato sul telefono e puoi salvarlo o condividerlo
-• Per scaricarlo guarda 2 annunci oppure acquista il Pass di 30 giorni: niente annunci e nessun limite di PDF, senza rinnovo automatico
+• Il download del PDF è gratuito e non richiede registrazione
 
 CV Maker non garantisce il superamento di alcun sistema ATS: il punteggio è indicativo. Controlla sempre che tutto ciò che scrivi sia vero.
 
@@ -113,7 +113,7 @@ Novità: l’app e i tuoi CV ora anche in italiano, spagnolo, tedesco e russo. F
 **Kurzbeschreibung** (77):
 Lebenslauf in Minuten: 15 Vorlagen, Foto, Datenschutzklausel und PDF am Handy
 
-**Vollständige Beschreibung** (1881):
+**Vollständige Beschreibung** (1800):
 CV Maker hilft dir, einen klaren, professionellen Lebenslauf direkt auf dem Handy zu erstellen – ganz ohne Konto.
 
 VORLAGEN FÜR JEDES PROFIL
@@ -143,7 +143,7 @@ DEINE DATEN BLEIBEN BEI DIR
 
 PDF-DOWNLOAD
 • Das PDF wird auf dem Handy erstellt; du kannst es speichern oder teilen
-• Zum Herunterladen 2 Werbespots ansehen oder den 30-Tage-Pass kaufen: keine Werbung und kein PDF-Limit, keine automatische Verlängerung
+• Der PDF-Download ist kostenlos und ohne Registrierung
 
 CV Maker garantiert nicht, dass ein Bewerbermanagementsystem (ATS) deinen Lebenslauf annimmt: Die Punktzahl ist nur ein Richtwert. Prüfe immer, dass alle Angaben stimmen.
 
@@ -159,7 +159,7 @@ Neu: Die App und deine Lebensläufe jetzt auch auf Deutsch, Spanisch, Italienisc
 **Краткое описание** (77):
 Резюме за несколько минут: 15 шаблонов, фото, согласие GDPR и PDF на телефоне
 
-**Полное описание** (1748):
+**Полное описание** (1660):
 CV Maker помогает составить понятное профессиональное резюме прямо на телефоне, без регистрации.
 
 ШАБЛОНЫ ДЛЯ ЛЮБОЙ ПРОФЕССИИ
@@ -189,7 +189,7 @@ CV Maker помогает составить понятное профессио
 
 СКАЧИВАНИЕ PDF
 • PDF создаётся на телефоне, его можно сохранить или отправить
-• Чтобы скачать, посмотрите 2 рекламы или купите Pass на 30 дней: без рекламы и без ограничений на PDF, без автоматического продления
+• Скачивание PDF бесплатное и без регистрации
 
 CV Maker не гарантирует прохождение систем ATS: оценка ориентировочная. Всегда проверяйте, что всё написанное — правда.
 
