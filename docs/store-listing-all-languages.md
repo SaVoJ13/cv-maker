@@ -42,7 +42,7 @@
 
 ## Polski (pl-PL)
 
-_Примітка: мова за замовчуванням, текст власника без змін._
+_Примітка: мова за замовчуванням, актуальний текст із Play Console._
 
 **Назва** (8 / 30):
 ```text
@@ -54,7 +54,7 @@ CV Maker
 Stwórz profesjonalne CV w kilka minut i zapisz je jako PDF. 15 szablonów.
 ```
 
-**Повний опис** (1485 / 4000):
+**Повний опис** (1505 / 4000):
 ```text
 CV Maker to prosty kreator CV dla osób, które szukają pracy w Polsce. Wpisujesz dane, wybierasz szablon i zapisujesz gotowy dokument w PDF. Bez zakładania konta.
 
@@ -63,7 +63,7 @@ CO ZYSKUJESZ
 • 12 kolorów akcentu do wyboru
 • Zdjęcie w kadrze z możliwością przesunięcia i powiększenia (w wybranych szablonach)
 • Dokument w 6 językach: po polsku, angielsku, hiszpańsku, włosku, niemiecku lub rosyjsku
-• Gotowa klauzula RODO do wklejenia w CV
+• Gotowa klauzula RODO do dodania w CV jednym przełącznikiem
 • Kod QR z linkiem (np. do LinkedIn lub portfolio)
 • Podpowiedzi i gotowe frazy do opisu doświadczenia, umiejętności i podsumowania
 • Sprawdzanie, czy CV ma wszystkie ważne sekcje
@@ -356,7 +356,7 @@ PDF БЕЗКОШТОВНО
 
 | Мова | Назва | Короткий | Повний |
 |---|---|---|---|
-| pl-PL | 8 | 73 | 1485 |
+| pl-PL | 8 | 73 | 1505 |
 | en-US | 8 | 71 | 1587 |
 | es-ES | 8 | 73 | 1790 |
 | it-IT | 8 | 70 | 1688 |
