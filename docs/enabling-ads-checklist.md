@@ -48,7 +48,7 @@ npm run check:prod
 - [ ] **App content → Advertising ID:** **Так**, призначення «Advertising or marketing». Дозвіл `AD_ID` уже є в маніфесті (його додає бібліотека AdMob).
 - [ ] **Data safety:** додати дані, які збирає Google Mobile Ads SDK (Device or other IDs, App activity, App info and performance, Approximate location). Звіряти з офіційною сторінкою «Data disclosure for Google Mobile Ads SDK». Таблиця-орієнтир: `docs/play-console.md`, п. 3. Якщо повертається Pass, додати «Purchase history» (Financial info).
 - [ ] **In-app purchases** в анкеті: **Так** (якщо Pass повертається).
-- [ ] **Store listing** у всіх мовах: повернути рядок про «2 reklamy albo Pass 30 dni» (див. `docs/store-listing-es-it-de-ru.md`, а також PL/EN у Console). Позначка «Contains ads» з'явиться автоматично після кроку «Ads».
+- [ ] **Store listing** у всіх мовах: повернути рядок про «2 reklamy albo Pass 30 dni» (див. `docs/store-listing-all-languages.md`, усі 7 мов). Позначка «Contains ads» з'явиться автоматично після кроку «Ads».
 - [ ] **Політика приватності** (`docs/privacy-policy/index.html`, PL/UA/EN): розділи 4 «Reklamy» і 5 «Pass 30 dni» мають відповідати збірці.
 
 ## 4. Після випуску

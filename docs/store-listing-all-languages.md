@@ -1,0 +1,365 @@
+# Сторінка Google Play: назва, короткий і повний опис (7 мов, версія 1.0.6)
+
+Куди вставляти: Play Console → **Grow users → Store presence → Main store listing**. Польська (pl-PL) — мова за замовчуванням.
+Інші мови: **Manage translations → Add your own translations** → обрати мову → скопіювати три поля нижче.
+
+Ліміти Google Play: назва до 30 символів, короткий опис до 80, повний опис до 4000. Кількість символів порахована
+програмою (кожен символ, включно з пробілами й переносами рядків, рахується як 1).
+
+Правила, яких дотримано:
+- жодних згадок реклами, Pass, цін і покупок; PDF безкоштовний і без облікового запису (стан збірки 1.0.6: `adsEnabled: false`,
+  `gatingEnabled: false` у `src/monetization/config.ts`); якщо рекламу ввімкнуть знову — оновити описи за `docs/enabling-ads-checklist.md`;
+- кожне твердження звірено з кодом гілки release-1.0.6 (таблиця нижче); немає формулювання «усе працює офлайн»;
+- без «найкращий», «№1», кількості користувачів і смайликів;
+- терміни взято з інтерфейсу (`src/domain/i18n/*.ts`) і `docs/translation-review.md`; звертання як в інтерфейсі:
+  es/it/de — на «ти», ru/uk — на «ви»;
+- застереження про 18+ і орієнтовну оцінку ATS є в кожній мові.
+
+Перед публікацією тексти es/it/de/ru бажано дати носієві (див. `docs/translation-review.md`, розділ 5).
+
+## Що перевірено в коді
+
+| Твердження | Де в коді | Є? |
+|---|---|---|
+| 15 шаблонів | `src/domain/templates.ts`, `TEMPLATES` | так |
+| 12 кольорів акценту | `src/domain/constants.ts`, `ACCENTS` / `ACCENT_IDS` | так |
+| Документ 6 мовами (pl, en, es, it, de, ru) | `src/domain/lang.ts`, `DOC_LANGS` | так |
+| Інтерфейс 7 мовами (+ uk) | `src/domain/lang.ts`, `UI_LANGS` | так |
+| Фото в рамці: зсунути й збільшити, лише в 7 шаблонах (modern, executive, panel, nordic, driver, trades, student) | `src/domain/photo.ts` (`x`, `y`, `zoom`, `zoomAt`); `TEMPLATE_META[...].photo` у `templates.ts` | так |
+| Клаузула згоди (RODO/GDPR/RGPD/DSGVO) для всіх 6 мов документа | `src/domain/docText.ts`, `RODO`, `rodoText`; за замовчуванням увімкнена для pl/en/it, для es/de/ru вимкнена, але вмикається вручну (`defaultRodo` у `lang.ts`) | так |
+| QR-код із посиланням | `src/domain/qr.ts`, `qrUrl.ts` (лише https), розділ «QR» у редакторі | так |
+| Готові фрази для профілю, досвіду й навичок | `src/domain/phrases/` (розділи summary / experience / skills, 8 галузей; переклади `tr/*.ts`) | так |
+| Підказки | `src/components/RecruiterTips.tsx`, `recruiterTips` у `src/domain/quality.ts` | так |
+| Перевірка, чи є всі важливі розділи | `src/domain/completeness.ts` (`completeness`, `sectionFilled`) + `qualityChecks` у `quality.ts` | так |
+| Кілька версій CV | список CV на головному екрані (`src/components/Dashboard.tsx`, стан `cvs[]`) | так |
+| Резервна копія у файл і перенесення на інший телефон | `src/domain/backup.ts` (`serializeBackup`, `parseBackup`, `planImport`), «Налаштування → Резервна копія» | так |
+| Дані лише на пристрої, без облікового запису й сервера | `localStorage` (`src/store/persist.ts`); у `src/` немає `fetch` / `XMLHttpRequest`; Auto Backup Android вимкнено (1.0.6) | так |
+| Безкоштовний PDF без облікового запису | `gatingEnabled: false` у `src/monetization/config.ts` | так |
+| Перегляд CV | живий макет A4 у редакторі (`src/components/Preview.tsx`); сторінки самого PDF — лише після збереження (`PdfPreview.tsx`). Тому в описах «попередній перегляд CV», а не «перегляд PDF перед збереженням» | так |
+
+
+---
+
+## Polski (pl-PL)
+
+_Примітка: мова за замовчуванням, текст власника без змін._
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (73 / 80):
+```text
+Stwórz profesjonalne CV w kilka minut i zapisz je jako PDF. 15 szablonów.
+```
+
+**Повний опис** (1485 / 4000):
+```text
+CV Maker to prosty kreator CV dla osób, które szukają pracy w Polsce. Wpisujesz dane, wybierasz szablon i zapisujesz gotowy dokument w PDF. Bez zakładania konta.
+
+CO ZYSKUJESZ
+• 15 szablonów CV: od prostych, czytelnych dla systemów rekrutacyjnych (ATS), po bardziej wyraziste
+• 12 kolorów akcentu do wyboru
+• Zdjęcie w kadrze z możliwością przesunięcia i powiększenia (w wybranych szablonach)
+• Dokument w 6 językach: po polsku, angielsku, hiszpańsku, włosku, niemiecku lub rosyjsku
+• Gotowa klauzula RODO do wklejenia w CV
+• Kod QR z linkiem (np. do LinkedIn lub portfolio)
+• Podpowiedzi i gotowe frazy do opisu doświadczenia, umiejętności i podsumowania
+• Sprawdzanie, czy CV ma wszystkie ważne sekcje
+• Wiele wersji CV do różnych ofert pracy
+• Kopia zapasowa do pliku: możesz przenieść swoje CV na inny telefon
+
+TWOJE DANE ZOSTAJĄ NA TELEFONIE
+CV, zdjęcie i dane osobowe są zapisywane na Twoim urządzeniu. Aplikacja nie wymaga konta i nie wysyła Twoich CV na żaden serwer.
+
+PDF ZA DARMO
+Zapis gotowego CV w PDF jest bezpłatny i nie wymaga zakładania konta. Tworzenie, edycja i podgląd CV są bez ograniczeń.
+
+DLA KOGO
+Dla osób szukających pracy: kierowców, pracowników magazynu i produkcji, budowlańców, studentów, specjalistów biurowych i wszystkich, którzy chcą szybko przygotować czytelne CV.
+
+Aplikacja jest przeznaczona dla osób pełnoletnich. Ocena czytelności szablonów dla systemów ATS jest naszą orientacyjną oceną i nie gwarantuje wyniku w konkretnym systemie rekrutacyjnym.
+```
+
+---
+
+## English (United States) (en-US)
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (71 / 80):
+```text
+Create a professional CV in minutes and save it as a PDF. 15 templates.
+```
+
+**Повний опис** (1587 / 4000):
+```text
+CV Maker is a simple CV builder for people looking for a job in Poland and other EU countries. Enter your details, choose a template and save the finished document as a PDF. No account needed.
+
+WHAT YOU GET
+• 15 CV templates: from simple ones that applicant tracking systems (ATS) read easily to more distinctive designs
+• 12 accent colors to choose from
+• Photo in a frame you can move and zoom (in selected templates)
+• Document in 6 languages: Polish, English, Spanish, Italian, German or Russian
+• App interface in 7 languages, including Ukrainian
+• Ready-made GDPR (RODO) consent clause you can add to your CV
+• QR code with a link (e.g. to your LinkedIn profile or portfolio)
+• Tips and ready-made phrases for your work experience, skills and professional summary
+• A check that your CV has all the important sections
+• Several versions of your CV for different job offers
+• Backup to a file: you can move your CVs to another phone
+
+YOUR DATA STAYS ON YOUR PHONE
+Your CVs, photo and personal data are saved on your device. The app needs no account and does not send your CVs to any server.
+
+FREE PDF
+Saving your finished CV as a PDF is free and needs no account. You can create, edit and preview your CVs without limits.
+
+WHO IT IS FOR
+For job seekers: drivers, warehouse and production workers, construction workers, students, office professionals and anyone who wants to put together a clear CV quickly.
+
+The app is intended for adults (18+). The ATS readability rating of the templates is our own rough estimate and does not guarantee results in any specific recruitment system.
+```
+
+---
+
+## Español (España) (es-ES)
+
+_Примітка: звертання на «tú», як в інтерфейсі._
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (73 / 80):
+```text
+Crea un CV profesional en pocos minutos y guárdalo en PDF. 15 plantillas.
+```
+
+**Повний опис** (1790 / 4000):
+```text
+CV Maker es un creador de CV sencillo para quienes buscan trabajo en Polonia y en otros países de la UE. Introduces tus datos, eliges una plantilla y guardas el documento terminado en PDF. Sin crear ninguna cuenta.
+
+QUÉ OBTIENES
+• 15 plantillas de CV: desde las sencillas, fáciles de leer para los sistemas de selección (ATS), hasta otras más llamativas
+• 12 colores de acento a elegir
+• Foto en un marco que puedes mover y ampliar (en algunas plantillas)
+• Documento en 6 idiomas: español, inglés, polaco, italiano, alemán o ruso
+• Interfaz de la app en 7 idiomas, también en ucraniano
+• Cláusula de protección de datos (RGPD) lista para añadir a tu CV
+• Código QR con un enlace (por ejemplo, a tu LinkedIn o portafolio)
+• Consejos y frases listas para describir tu experiencia profesional, tus competencias y tu perfil profesional
+• Comprobación de que tu CV tiene todas las secciones importantes
+• Varias versiones del CV para distintas ofertas de empleo
+• Copia de seguridad en un archivo: puedes pasar tus CV a otro teléfono
+
+TUS DATOS SE QUEDAN EN TU TELÉFONO
+Los CV, la foto y tus datos personales se guardan en tu dispositivo. La app no requiere ninguna cuenta y no envía tus CV a ningún servidor.
+
+PDF GRATIS
+Guardar el CV terminado en PDF es gratis y no requiere cuenta. Puedes crear, editar y previsualizar tus CV sin límites.
+
+PARA QUIÉN
+Para quienes buscan trabajo: conductores, personal de almacén y producción, trabajadores de la construcción, estudiantes, profesionales de oficina y cualquiera que quiera preparar rápidamente un CV claro.
+
+La app está destinada a personas mayores de edad (18+). La valoración de la legibilidad de las plantillas para los sistemas ATS es una estimación orientativa nuestra y no garantiza el resultado en ningún sistema de selección concreto.
+```
+
+---
+
+## Italiano (it-IT)
+
+_Примітка: звертання на «tu», як в інтерфейсі._
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (70 / 80):
+```text
+Crea un CV professionale in pochi minuti e salvalo in PDF. 15 modelli.
+```
+
+**Повний опис** (1688 / 4000):
+```text
+CV Maker è un semplice generatore di CV per chi cerca lavoro in Polonia e in altri Paesi dell’UE. Inserisci i tuoi dati, scegli un modello e salva il documento finito in PDF. Senza creare alcun account.
+
+COSA OTTIENI
+• 15 modelli di CV: da quelli semplici, facili da leggere per i sistemi di selezione (ATS), a quelli più d’impatto
+• 12 colori d’accento tra cui scegliere
+• Foto in una cornice che puoi spostare e ingrandire (in alcuni modelli)
+• Documento in 6 lingue: italiano, inglese, polacco, spagnolo, tedesco o russo
+• Interfaccia dell’app in 7 lingue, anche in ucraino
+• Clausola privacy (GDPR) pronta da aggiungere al CV
+• Codice QR con un link (ad es. al tuo profilo LinkedIn o portfolio)
+• Suggerimenti e frasi pronte per descrivere esperienza professionale, competenze e profilo professionale
+• Controllo che il CV contenga tutte le sezioni importanti
+• Più versioni del CV per diverse offerte di lavoro
+• Backup su file: puoi trasferire i tuoi CV su un altro telefono
+
+I TUOI DATI RESTANO SUL TELEFONO
+I CV, la foto e i dati personali vengono salvati sul tuo dispositivo. L’app non richiede alcun account e non invia i tuoi CV a nessun server.
+
+PDF GRATIS
+Salvare il CV finito in PDF è gratuito e non richiede un account. Puoi creare, modificare e visualizzare in anteprima i tuoi CV senza limiti.
+
+PER CHI È
+Per chi cerca lavoro: autisti, addetti al magazzino e alla produzione, operai edili, studenti, impiegati e chiunque voglia preparare in fretta un CV chiaro.
+
+L’app è destinata a persone maggiorenni (18+). La valutazione della leggibilità dei modelli per i sistemi ATS è una nostra stima indicativa e non garantisce il risultato in uno specifico sistema di selezione.
+```
+
+---
+
+## Deutsch (de-DE)
+
+_Примітка: звертання на «du», як в інтерфейсі._
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (67 / 80):
+```text
+Professioneller Lebenslauf in wenigen Minuten als PDF. 15 Vorlagen.
+```
+
+**Повний опис** (1837 / 4000):
+```text
+CV Maker ist ein einfacher Lebenslauf-Generator für alle, die in Polen oder einem anderen EU-Land Arbeit suchen. Du gibst deine Daten ein, wählst eine Vorlage und speicherst das fertige Dokument als PDF. Ganz ohne Konto.
+
+DAS BEKOMMST DU
+• 15 Lebenslauf-Vorlagen: von schlichten, für Bewerbermanagementsysteme (ATS) gut lesbaren bis zu auffälligeren Designs
+• 12 Akzentfarben zur Auswahl
+• Foto in einem Rahmen, den du verschieben und vergrößern kannst (in ausgewählten Vorlagen)
+• Dokument in 6 Sprachen: Deutsch, Englisch, Polnisch, Spanisch, Italienisch oder Russisch
+• App-Oberfläche in 7 Sprachen, auch auf Ukrainisch
+• Fertige Datenschutzklausel (DSGVO), die du deinem Lebenslauf hinzufügen kannst
+• QR-Code mit einem Link (z. B. zu deinem LinkedIn-Profil oder Portfolio)
+• Tipps und fertige Formulierungen für Berufserfahrung, Kenntnisse und Profil
+• Prüfung, ob dein Lebenslauf alle wichtigen Abschnitte enthält
+• Mehrere Versionen deines Lebenslaufs für verschiedene Stellenanzeigen
+• Sicherung als Datei: So kannst du deine Lebensläufe auf ein anderes Handy übertragen
+
+DEINE DATEN BLEIBEN AUF DEINEM HANDY
+Lebensläufe, Foto und persönliche Daten werden auf deinem Gerät gespeichert. Die App braucht kein Konto und sendet deine Lebensläufe an keinen Server.
+
+PDF KOSTENLOS
+Den fertigen Lebenslauf als PDF zu speichern ist kostenlos und ohne Konto möglich. Erstellen, Bearbeiten und Vorschau deiner Lebensläufe sind unbegrenzt.
+
+FÜR WEN
+Für Arbeitsuchende: Berufskraftfahrer, Lager- und Produktionsmitarbeiter, Bauarbeiter, Studierende, Bürofachkräfte und alle, die schnell einen übersichtlichen Lebenslauf erstellen möchten.
+
+Die App ist für Volljährige (18+) bestimmt. Die Bewertung der ATS-Lesbarkeit der Vorlagen ist unsere eigene grobe Einschätzung und garantiert kein Ergebnis in einem bestimmten Bewerbermanagementsystem.
+```
+
+---
+
+## Русский (ru-RU)
+
+_Примітка: звертання на «вы», як в інтерфейсі._
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (75 / 80):
+```text
+Профессиональное резюме за несколько минут и сохранение в PDF. 15 шаблонов.
+```
+
+**Повний опис** (1655 / 4000):
+```text
+CV Maker — простой конструктор резюме для тех, кто ищет работу в Польше и других странах ЕС. Вы вводите данные, выбираете шаблон и сохраняете готовый документ в PDF. Без регистрации.
+
+ЧТО ВЫ ПОЛУЧАЕТЕ
+• 15 шаблонов резюме: от простых, удобных для систем отбора кандидатов (ATS), до более выразительных
+• 12 акцентных цветов на выбор
+• Фото в рамке, которую можно сдвигать и увеличивать (в некоторых шаблонах)
+• Документ на 6 языках: русском, английском, польском, испанском, итальянском или немецком
+• Интерфейс приложения на 7 языках, в том числе на украинском
+• Готовое согласие на обработку данных (GDPR), которое можно добавить в резюме
+• QR-код со ссылкой (например, на LinkedIn или портфолио)
+• Подсказки и готовые фразы для описания опыта работы, навыков и профессионального профиля
+• Проверка, есть ли в резюме все важные разделы
+• Несколько версий резюме для разных вакансий
+• Резервная копия в файл: резюме можно перенести на другой телефон
+
+ВАШИ ДАННЫЕ ОСТАЮТСЯ НА ТЕЛЕФОНЕ
+Резюме, фото и личные данные сохраняются на вашем устройстве. Приложению не нужна учётная запись, и оно не отправляет ваши резюме ни на какой сервер.
+
+БЕСПЛАТНЫЙ PDF
+Сохранение готового резюме в PDF бесплатное и не требует регистрации. Создавать, редактировать и просматривать резюме можно без ограничений.
+
+ДЛЯ КОГО
+Для тех, кто ищет работу: водителей, работников склада и производства, строителей, студентов, офисных специалистов и всех, кто хочет быстро подготовить понятное резюме.
+
+Приложение предназначено для совершеннолетних (18+). Оценка читаемости шаблонов для систем ATS — наша ориентировочная оценка, она не гарантирует результат в конкретной системе отбора.
+```
+
+---
+
+## Українська (uk)
+
+_Примітка: звертання на «ви»; мови документа без української (так у коді)._
+
+**Назва** (8 / 30):
+```text
+CV Maker
+```
+
+**Короткий опис** (76 / 80):
+```text
+Створіть професійне CV за кілька хвилин і збережіть його в PDF. 15 шаблонів.
+```
+
+**Повний опис** (1602 / 4000):
+```text
+CV Maker — простий конструктор CV для тих, хто шукає роботу в Польщі та інших країнах ЄС. Ви вводите дані, обираєте шаблон і зберігаєте готовий документ у PDF. Без створення облікового запису.
+
+ЩО ВИ ОТРИМУЄТЕ
+• 15 шаблонів CV: від простих, зручних для систем відбору кандидатів (ATS), до виразніших
+• 12 кольорів акценту на вибір
+• Фото в рамці, яку можна зсувати й збільшувати (у деяких шаблонах)
+• Документ 6 мовами: польською, англійською, іспанською, італійською, німецькою або російською
+• Інтерфейс застосунку 7 мовами, зокрема українською
+• Готове застереження RODO (згода на обробку персональних даних), яке можна додати до CV
+• QR-код із посиланням (наприклад, на LinkedIn або портфоліо)
+• Підказки й готові фрази для опису досвіду роботи, навичок і професійного резюме
+• Перевірка, чи є в CV усі важливі розділи
+• Кілька версій CV під різні вакансії
+• Резервна копія у файл: можна перенести свої CV на інший телефон
+
+ВАШІ ДАНІ ЛИШАЮТЬСЯ НА ТЕЛЕФОНІ
+CV, фото й особисті дані зберігаються на вашому пристрої. Застосунок не потребує облікового запису й не надсилає ваші CV на жоден сервер.
+
+PDF БЕЗКОШТОВНО
+Збереження готового CV у PDF безкоштовне й не потребує облікового запису. Створювати, редагувати й переглядати CV можна без обмежень.
+
+ДЛЯ КОГО
+Для тих, хто шукає роботу: водіїв, працівників складу й виробництва, будівельників, студентів, офісних фахівців і всіх, хто хоче швидко підготувати зрозуміле CV.
+
+Застосунок призначений для повнолітніх (18+). Оцінка читабельності шаблонів для систем ATS — це наша орієнтовна оцінка, вона не гарантує результату в конкретній системі рекрутації.
+```
+
+---
+
+## Підсумок довжин
+
+| Мова | Назва | Короткий | Повний |
+|---|---|---|---|
+| pl-PL | 8 | 73 | 1485 |
+| en-US | 8 | 71 | 1587 |
+| es-ES | 8 | 73 | 1790 |
+| it-IT | 8 | 70 | 1688 |
+| de-DE | 8 | 67 | 1837 |
+| ru-RU | 8 | 75 | 1655 |
+| uk | 8 | 76 | 1602 |

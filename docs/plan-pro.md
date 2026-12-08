@@ -208,7 +208,7 @@ export interface PersistedState {  // ключ cvmaker.state
 - Банк фраз: базові файли галузей без змін, переклади — `phrases/tr/{es,it,de,ru}.ts`.
 - PDF: Roboto з pdfmake покриває латиницю й кирилицю; тест `tests/fonts.slow.ts` перевіряє кожен символ розкладених сторінок. Відоме обмеження: велика «ẞ» (U+1E9E) у шрифті відсутня.
 - ATS-сканер, як і раніше, розпізнає лише польські й англійські оголошення.
-- Тексти на вичитку носієм: `docs/translation-review.md`; описи для Google Play: `docs/store-listing-es-it-de-ru.md`.
+- Тексти на вичитку носієм: `docs/translation-review.md`; описи для Google Play: `docs/store-listing-all-languages.md`.
 
 ## Ризики
 - Billing залежить від акаунта Google Play: до цього в Спринтах 1-4 працює заглушка, якої не буде в production.
