@@ -29,5 +29,5 @@ keystore.properties
 # Папка з готовими релізними збірками і файл відповідності R8
 android/app/release/
 mapping.txt
-# результати аудиту PDF (згенеровані PDF/PNG/JSON)
-tmp/audit-out/
+# тимчасові результати: аудит PDF (tmp/audit-out), скріншоти для Google Play (tmp/store-screenshots)
+tmp/
