@@ -1,9 +1,11 @@
 // Dodaje do projektu android/ własny kod natywny: zapis PDF w folderze „Pobrane” (SaveFilePlugin),
-// reguły R8 (proguard-rules.pro + minifyEnabled/shrinkResources w build.gradle) oraz wpisy AdMob w AndroidManifest.xml i strings.xml (ID aplikacji z src/monetization/config.ts).
+// reguły R8 (proguard-rules.pro + minifyEnabled/shrinkResources w build.gradle), wpisy AdMob w AndroidManifest.xml i strings.xml (ID aplikacji z src/monetization/config.ts)
+// oraz wyłączenie kopii zapasowej Androida (allowBackup=false, fullBackupContent, dataExtractionRules).
 // Można uruchamiać wielokrotnie: niczego nie dubluje. Wywołuje się samo przez `npm run android:sync`.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { enableR8 } from './gradle-patch.mjs';
+import { disableBackup } from './manifest-patch.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,6 +68,17 @@ if (manifest.includes('com.google.android.gms.ads.APPLICATION_ID')) {
   writeFileSync(manifestPath, manifest);
   report.push('AndroidManifest.xml: dodano wpis AdMob');
 }
+
+// 3b. Bez kopii zapasowej Androida: dane CV (zdjęcie, data urodzenia, adres) i stan Pass nie trafiają
+// do kopii w koncie Google ani nie są przenoszone na inne urządzenie (Android 6–11 i 12+).
+const xmlDir = join(main, 'res', 'xml');
+mkdirSync(xmlDir, { recursive: true });
+writeFileSync(join(xmlDir, 'backup_rules.xml'), template('backup_rules.xml.tpl'));
+writeFileSync(join(xmlDir, 'data_extraction_rules.xml'), template('data_extraction_rules.xml.tpl'));
+report.push('res/xml: zapisano backup_rules.xml i data_extraction_rules.xml');
+const noBackup = disableBackup(readFileSync(manifestPath, 'utf8'));
+if (noBackup.changed) writeFileSync(manifestPath, noBackup.text);
+report.push(noBackup.changed ? 'AndroidManifest.xml: wyłączono kopię zapasową (allowBackup=false + reguły)' : 'AndroidManifest.xml: kopia zapasowa już wyłączona');
 
 // 4. Nazwa pod ikoną (z appName) i identyfikator aplikacji AdMob w strings.xml
 const stringsPath = join(main, 'res', 'values', 'strings.xml');
