@@ -253,6 +253,7 @@ export function Dialog({
   titleId = 'dlg-title',
   className = '',
   badge,
+  closeLabel,
 }: {
   title: string;
   children?: ReactNode;
@@ -265,6 +266,8 @@ export function Dialog({
   className?: string;
   /** Plakietka z ikoną nad tytułem (np. <span className="dlg-badge">…</span>) */
   badge?: ReactNode;
+  /** Підпис кнопки-хрестика в куті вікна; без нього хрестика немає */
+  closeLabel?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const live = useRef({ onClose, busy });
@@ -315,6 +318,11 @@ export function Dialog({
   return createPortal(
     <div className="modal" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <div className={`dialog ${className}`.trim()} role={role} aria-modal="true" aria-labelledby={titleId} ref={box} tabIndex={-1}>
+        {closeLabel ? (
+          <button type="button" className="btn sm icon ghost dlg-x" aria-label={closeLabel} title={closeLabel} disabled={busy} onClick={onClose}>
+            <Icon name="x" size={18} />
+          </button>
+        ) : null}
         {badge}
         <h2 id={titleId}>{title}</h2>
         {children}

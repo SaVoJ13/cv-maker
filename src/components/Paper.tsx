@@ -107,6 +107,7 @@ function Side({ blocks }: { blocks: SideBlock[] }) {
  */
 export function Paper({ cv, innerRef, overlay, onPhotoCrop }: PaperProps) {
   const L = DOC[cv.lang];
+  const clause = documentClause(cv);
   const d = cv.data;
   const b = d.basics;
   const accent = ACCENTS[cv.accent];
@@ -252,7 +253,7 @@ export function Paper({ cv, innerRef, overlay, onPhotoCrop }: PaperProps) {
         </div>
       ) : null}
 
-      <div className="p-rodo">{documentClause(cv)}</div>
+      {clause ? <div className="p-rodo">{clause}</div> : null}
     </>
   );
 

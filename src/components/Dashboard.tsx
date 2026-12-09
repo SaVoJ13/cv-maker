@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Cv, TemplateId, UiLang } from '../domain/types';
-import { UI_LOCALE } from '../domain/i18n';
+import { localeOf } from '../domain/lang';
 import { completeness } from '../domain/completeness';
 import { matchesCv, sortCvs, type SortKey } from '../domain/search';
 import { useStore } from '../store/StoreProvider';
@@ -11,7 +11,7 @@ import { Dialog } from './ui';
 
 function formatDate(ts: number, ui: UiLang): string {
   try {
-    return new Date(ts).toLocaleDateString(UI_LOCALE[ui], { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(ts).toLocaleDateString(localeOf(ui), { day: 'numeric', month: 'short', year: 'numeric' });
   } catch {
     return '';
   }
@@ -248,7 +248,7 @@ export function Dashboard({
 
   const own = useMemo(() => cvs.filter((c) => !c.example), [cvs]);
   const example = cvs.find((c) => c.example) ?? null;
-  const locale = UI_LOCALE[ui];
+  const locale = localeOf(ui);
   const shown = useMemo(
     () => sortCvs(own.filter((c) => matchesCv(c, query, t(`tpl_${c.tpl}`))), sort, locale),
     [own, query, sort, locale, t],

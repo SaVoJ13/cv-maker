@@ -4,7 +4,7 @@ import { showsPhoto } from '../domain/cvOps';
 import { pdfPhotoPx } from '../domain/photo';
 import { Capacitor } from '@capacitor/core';
 import { PdfStageError } from './errors';
-import { saveToDevice, type SavedFile } from './deviceFile';
+import { saveToDevice } from './deviceFile';
 import { downloadBlob } from './nativeShare';
 import { shapedPng } from './photo';
 import { vfsFromScript } from './vfs';
@@ -69,16 +69,31 @@ export async function createPdfBlob(cv: Cv): Promise<Blob> {
   );
 }
 
+/** Куди потрапив файл: «Завантаження» телефона, вікно «Поділитися» (Android 9 і старші) або завантаження в браузері. */
+export type PdfDestination = 'downloads' | 'share' | 'browser';
+
 /**
- * Tworzy PDF i zapisuje go: pobranie w przeglądarce albo zapis w folderze „Pobrane” w aplikacji Android.
- * Zwraca zapisany plik (do wyświetlenia okna z opcją „Udostępnij”) albo null, gdy nie ma czego pokazać.
+ * Готовий PDF після експорту. Ті самі байти йдуть у збереження, «Поділитися», «Відкрити» і перегляд:
+ * перегляд не генерує документ повторно.
  */
-export async function downloadPdf(cv: Cv): Promise<SavedFile | null> {
+export interface ExportedPdf {
+  fileName: string;
+  bytes: Uint8Array;
+  destination: PdfDestination;
+}
+
+/**
+ * Створює PDF і зберігає його: завантаження в браузері або запис у «Завантаження» в застосунку Android.
+ * Повертає байти й назву файлу для екрана «CV готове».
+ */
+export async function downloadPdf(cv: Cv): Promise<ExportedPdf> {
   const blob = await createPdfBlob(cv);
-  const name = pdfFileName(cv);
+  const fileName = pdfFileName(cv);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
   if (Capacitor.isNativePlatform()) {
-    return saveToDevice(name, 'application/pdf', { kind: 'bytes', bytes: new Uint8Array(await blob.arrayBuffer()) });
+    const saved = await saveToDevice(fileName, 'application/pdf', { kind: 'bytes', bytes });
+    return saved ? { fileName: saved.fileName, bytes, destination: 'downloads' } : { fileName, bytes, destination: 'share' };
   }
-  downloadBlob(blob, name);
-  return null;
+  downloadBlob(blob, fileName);
+  return { fileName, bytes, destination: 'browser' };
 }

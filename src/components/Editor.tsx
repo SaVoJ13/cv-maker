@@ -1,8 +1,9 @@
-import { useCallback, useState, type KeyboardEvent } from 'react';
+import { Suspense, lazy, useCallback, useState, type KeyboardEvent } from 'react';
 import type { Cv } from '../domain/types';
 import type { SectionId } from '../domain/completeness';
 import { errorText } from '../export/errors';
-import { downloadPdf } from '../export/exportPdf';
+import { downloadPdf, type ExportedPdf } from '../export/exportPdf';
+import { exportStep } from '../domain/pdfPreview';
 import { PdfHint } from '../monetization/PdfHint';
 import { ExportGateDialog } from '../monetization/ExportGateDialog';
 import { useExportGate } from '../monetization/useExportGate';
@@ -11,10 +12,12 @@ import { useBackup } from './BackupBox';
 import { ContentTab } from './ContentTab';
 import { Icon, Spinner } from './Icon';
 import { LookTab } from './LookTab';
-import { useSavedFile } from './SavedFile';
 import { Preview } from './Preview';
 import { useToast } from './Toast';
 import { Callout } from './ui';
+
+/** Екран «CV готове» (і pdf.js усередині) підвантажується лише після першого експорту: не збільшує основний бандл. */
+const PdfPreview = lazy(() => import('./PdfPreview').then((m) => ({ default: m.PdfPreview })));
 
 type Tab = 'content' | 'look';
 type Pane = 'form' | 'prev';
@@ -33,7 +36,6 @@ function SaveBadge() {
 export function Editor({ cv, onBack, onChangeTemplate }: { cv: Cv; onBack: () => void; onChangeTemplate: () => void }) {
   const { t } = useStore();
   const notify = useToast();
-  const showSaved = useSavedFile();
   const update = useCvUpdater(cv.id);
   const status = useSaveStatus();
   const backup = useBackup();
@@ -46,6 +48,9 @@ export function Editor({ cv, onBack, onChangeTemplate }: { cv: Cv; onBack: () =>
   /** Прогрес першої реклами в момент відкриття вікна (щоб вікно не міняло початок посеред потоку) */
   const [ad1Done, setAd1Done] = useState(false);
   const gate = useExportGate();
+  /** Готовий PDF для екрана «CV готове» (лише після успішного експорту) */
+  const [exported, setExported] = useState<ExportedPdf | null>(null);
+  const closePreview = useCallback(() => setExported(null), []);
 
   const onPages = useCallback((n: number) => setPages(n), []);
   const closeGate = useCallback(() => setGateOpen(false), []);
@@ -53,10 +58,9 @@ export function Editor({ cv, onBack, onChangeTemplate }: { cv: Cv; onBack: () =>
   const runExport = async (useCredit: boolean) => {
     setPdfBusy(true);
     try {
-      const saved = await downloadPdf(cv);
+      const file = await downloadPdf(cv);
       if (useCredit) gate.consume();
-      if (saved) showSaved(saved);
-      else notify(t('pdf_saved'));
+      setExported(file);
     } catch (e) {
       console.error(e);
       notify(`${t('pdf_fail')} (${errorText(e).slice(0, 140)})`, 9000, 'error');
@@ -67,13 +71,19 @@ export function Editor({ cv, onBack, onChangeTemplate }: { cv: Cv; onBack: () =>
 
   const exportPdf = async () => {
     if (pdfBusy) return;
-    const decision = gate.decide();
+    let decision = gate.decide();
     if (decision.mode === 'ads' && decision.adsRequired > 0) {
+      // Покупка могла бути оплачена, а Pass не записано: підбираємо її перед показом реклами (не довше 4 с)
+      const got = await Promise.race([gate.restorePurchases(), new Promise<number>((r) => setTimeout(() => r(0), 4000))]);
+      if (got > 0) decision = gate.decide();
+    }
+    const next = exportStep(decision);
+    if (next.kind === 'gate') {
       setAd1Done(decision.adsRequired === 1);
       setGateOpen(true);
       return;
     }
-    await runExport(decision.mode === 'ads');
+    await runExport(next.useCredit);
   };
 
   /** Nagroda przyznana (dwie reklamy albo odliczanie): zamykamy okno i pobieramy PDF. Nagroda znika dopiero po udanym zapisie. */
@@ -84,8 +94,7 @@ export function Editor({ cv, onBack, onChangeTemplate }: { cv: Cv; onBack: () =>
   };
 
   /** Pass kupiony: pobieranie bez reklam. */
-  const passBought = (until: number) => {
-    gate.applyPass(until);
+  const passBought = () => {
     setGateOpen(false);
     void runExport(false);
   };
@@ -230,7 +239,12 @@ export function Editor({ cv, onBack, onChangeTemplate }: { cv: Cv; onBack: () =>
       </div>
 
       {gateOpen ? (
-        <ExportGateDialog ad1Done={ad1Done} onAd1={gate.ad1} onGranted={rewardGranted} onPass={passBought} onClose={closeGate} />
+        <ExportGateDialog ad1Done={ad1Done} onAd1={gate.ad1} onGranted={rewardGranted} onRedeem={gate.activatePass} onPass={passBought} onClose={closeGate} />
+      ) : null}
+      {exported ? (
+        <Suspense fallback={null}>
+          <PdfPreview file={exported} onClose={closePreview} />
+        </Suspense>
       ) : null}
     </div>
   );

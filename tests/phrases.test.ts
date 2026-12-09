@@ -1,14 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_PHRASES, findPhrase, missingCoverage, phrasesFor, validatePhrases } from '../src/domain/phrases/index.ts';
+import {
+  ALL_PHRASES,
+  BASE_PHRASES,
+  findPhrase,
+  missingCoverage,
+  missingTranslations,
+  phrasesFor,
+  validatePhrases,
+  withTranslations,
+} from '../src/domain/phrases/index.ts';
 import type { Phrase } from '../src/domain/phrases/types.ts';
+import { DOC_LANGS } from '../src/domain/lang.ts';
 
+const T = { pl: 'a', uk: 'б', en: 'c', es: 'd', it: 'e', de: 'f', ru: 'г' };
+const X = { pl: 'tekst', en: 'text', es: 'texto', it: 'testo', de: 'Text', ru: 'текст' };
 const mk = (over: Partial<Phrase> = {}): Phrase => ({
   id: 'x1',
   industry: 'it',
   section: 'summary',
-  title: { pl: 'a', uk: 'б', en: 'c' },
-  text: { pl: 'tekst', en: 'text' },
+  title: { ...T },
+  text: { ...X },
   ...over,
 });
 
@@ -22,9 +34,12 @@ test('phrasesFor і findPhrase фільтрують за галуззю, роз�
 test('validatePhrases ловить дублі, порожні переклади й переноси в summary/skills', () => {
   assert.deepEqual(validatePhrases([mk({ id: 'a' }), mk({ id: 'b' })]), []);
   assert.ok(validatePhrases([mk({ id: 'a' }), mk({ id: 'a' })]).some((s) => s.includes('дубль')));
-  assert.ok(validatePhrases([mk({ title: { pl: 'a', uk: '', en: 'c' } })]).some((s) => s.includes('title.uk')));
-  assert.ok(validatePhrases([mk({ text: { pl: 'a\nb', en: 'c' } })]).some((s) => s.includes('перенос')));
-  assert.deepEqual(validatePhrases([mk({ section: 'experience', text: { pl: 'a\nb', en: 'c\nd' } })]), []);
+  assert.ok(validatePhrases([mk({ title: { ...T, uk: '' } })]).some((s) => s.includes('title.uk')));
+  assert.ok(validatePhrases([mk({ title: { ...T, de: ' ' } })]).some((s) => s.includes('title.de')));
+  assert.ok(validatePhrases([mk({ text: { ...X, ru: '' } })]).some((s) => s.includes('text.ru')));
+  assert.ok(validatePhrases([mk({ text: { ...X, pl: 'a\nb' } })]).some((s) => s.includes('перенос')));
+  assert.ok(validatePhrases([mk({ text: { ...X, es: 'a\nb' } })]).some((s) => s.includes('text.es')));
+  assert.deepEqual(validatePhrases([mk({ section: 'experience', text: { ...X, pl: 'a\nb', en: 'c\nd' } })]), []);
 });
 
 test('missingCoverage показує розділи, де фраз менше мінімуму', () => {
@@ -39,15 +54,56 @@ test('набір фраз: валідний, у кожній галузі й р�
   assert.ok(ALL_PHRASES.length >= 96, String(ALL_PHRASES.length));
 });
 
-test('фрази нейтральні: без цифр і тверджень про сертифікати, права, допуски', () => {
-  const banned = /\d|certyfikat|uprawnieni|licencj|prawo jazdy|certificate|licen[cs]e|permit|qualified|certified|\bADR\b|\bUDT\b|\bSEP\b/i;
+test('фрази нейтральні: без цифр і тверджень про сертифікати, права, допуски (усі мови документа)', () => {
+  const common = /\d|\bADR\b|\bUDT\b|\bSEP\b|\bCAP\b|\bCQC\b/i;
+  const banned = {
+    pl: /certyfikat|uprawnieni|licencj|prawo jazdy/i,
+    en: /certificate|licen[cs]e|permit|qualified|certified/i,
+    es: /certificad|licencia|permiso|carn[eé]t|titulaci[oó]n oficial/i,
+    it: /certificat|patente|abilitat|abilitazion|licenza/i,
+    de: /zertifi|führerschein|lizenz|berechtigung|schein\b/i,
+    // «допускам» у значенні технічних допусків (tolerances) дозволено; заборонено «допуск к/на» (дозвіл)
+    ru: /сертифик|лиценз|удостоверен|допуск (к|на)|(?<![а-яё])права(?![а-яё])/i,
+  };
   for (const p of ALL_PHRASES)
-    for (const l of ['pl', 'en'] as const) assert.ok(!banned.test(p.text[l]), `${p.id}: ${p.text[l]}`);
+    for (const l of DOC_LANGS) {
+      assert.ok(!common.test(p.text[l]), `${p.id} [${l}]: ${p.text[l]}`);
+      assert.ok(!banned[l].test(p.text[l]), `${p.id} [${l}]: ${p.text[l]}`);
+    }
 });
 
 test('фрази experience: один пункт на фразу, без переносів рядка', () => {
   for (const p of ALL_PHRASES.filter((x) => x.section === 'experience'))
-    for (const l of ['pl', 'en'] as const) assert.ok(!p.text[l].includes('\n'), p.id);
+    for (const l of DOC_LANGS) assert.ok(!p.text[l].includes('\n'), p.id);
+});
+
+test('переклади фраз es/it/de/ru: є для кожної базової фрази, без зайвих id і порожніх текстів', () => {
+  assert.deepEqual(missingTranslations(), []);
+  assert.equal(ALL_PHRASES.length, BASE_PHRASES.length);
+});
+
+test('missingTranslations ловить пропуски й зайві id; без перекладу фраза бере англійський текст', () => {
+  const base = BASE_PHRASES.slice(0, 1);
+  assert.ok(missingTranslations([...base, { ...base[0]!, id: 'nowa.fraza.1' }]).some((s) => s.includes('немає nowa.fraza.1')));
+  assert.ok(missingTranslations(base).some((s) => s.includes('зайвий id')));
+  const empty = { es: {}, it: {}, de: {}, ru: {} };
+  const p = withTranslations(base[0]!, empty);
+  assert.equal(p.text.de, base[0]!.text.en);
+  assert.equal(p.title.ru, base[0]!.title.en);
+});
+
+test('фрази нових мов не збігаються з англійськими (окрім технічних назв)', () => {
+  const same = ALL_PHRASES.flatMap((p) =>
+    (['es', 'it', 'de', 'ru'] as const).filter((l) => p.text[l] === p.text.en && !/^[A-Z][\w ,.]*$/.test(p.text.en)).map((l) => `${p.id} [${l}]`),
+  );
+  assert.deepEqual(same, []);
+});
+
+test('summary у першій особі гендерно нейтральні: ru без переліку «Ответственный, пунктуальный…», it без «sono …o»', () => {
+  for (const p of ALL_PHRASES.filter((x) => x.section === 'summary')) {
+    assert.ok(!/(^|\. )(Ответственный|Пунктуальный|Гибкий|Любознательный|Добросовестный|Внимательный|Доброжелательный)(,| и )/.test(p.text.ru), `${p.id}: ${p.text.ru}`);
+    assert.ok(!/\bSono [a-zà-ù]+o\b/.test(p.text.it), `${p.id}: ${p.text.it}`);
+  }
 });
 
 test('польські summary гендерно нейтральні: без слова «Jestem»', () => {
@@ -77,9 +133,10 @@ test('вставка skills: через кому, без дублікатів, �
 });
 
 test('insertPhrase бере текст мовою документа, isInserted визначає повтор', () => {
-  const p = mk({ section: 'skills', text: { pl: 'x, y', en: 'p, q' } });
+  const p = mk({ section: 'skills', text: { ...X, pl: 'x, y', en: 'p, q', de: 'm, n' } });
   assert.equal(insertPhrase('', p, 'pl'), 'x, y');
   assert.equal(insertPhrase('', p, 'en'), 'p, q');
+  assert.equal(insertPhrase('', p, 'de'), 'm, n');
   assert.equal(isInserted('x, y, z', p, 'pl'), true);
   assert.equal(isInserted('x', p, 'pl'), false);
 });

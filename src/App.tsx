@@ -5,8 +5,8 @@ import { Icon } from './components/Icon';
 import { SampleView } from './components/SampleView';
 import { Settings } from './components/Settings';
 import { TemplatePicker } from './components/TemplatePicker';
-import { Segmented } from './components/ui';
 import { sampleCv } from './domain/cvOps';
+import { defaultDocLang } from './domain/lang';
 import { SavedFileProvider } from './components/SavedFile';
 import { ToastProvider } from './components/Toast';
 import { StoreProvider, useStore } from './store/StoreProvider';
@@ -14,14 +14,15 @@ import { StoreProvider, useStore } from './store/StoreProvider';
 type View = 'dash' | 'edit' | 'sample' | 'pick-new' | 'pick-change' | 'settings';
 
 function Shell() {
-  const { t, ui, setUi, cvs, currentId, select, create, update } = useStore();
+  const { t, ui, cvs, currentId, select, create, update } = useStore();
   /* Przykład jest tylko do obejrzenia, więc nie otwieramy go w edytorze */
   const current = cvs.find((c) => c.id === currentId && !c.example) ?? null;
   const [sampleId, setSampleId] = useState<string | null>(null);
   const sampleCvShown = cvs.find((c) => c.id === sampleId && c.example) ?? null;
   const [view, setView] = useState<View>('dash');
   const showEditor = view === 'edit' && current !== null;
-  const sample = useMemo(() => sampleCv(), []);
+  /* Зразок для галереї шаблонів — мовою документа, яку отримає нове CV */
+  const sample = useMemo(() => sampleCv(defaultDocLang(ui)), [ui]);
   const mainRef = useRef<HTMLElement>(null);
   const firstView = useRef(true);
 
@@ -71,17 +72,6 @@ function Shell() {
             </span>
             <span className="brand-name">CV Maker</span>
           </button>
-          <Segmented
-            className="lang-seg"
-            label={t('lang_label')}
-            value={ui}
-            onChange={setUi}
-            options={[
-              { value: 'pl', label: 'PL', ariaLabel: 'Polski' },
-              { value: 'uk', label: 'UA', ariaLabel: 'Українська' },
-              { value: 'en', label: 'EN', ariaLabel: 'English' },
-            ]}
-          />
         </header>
       )}
 

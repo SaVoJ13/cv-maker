@@ -27,3 +27,9 @@ export function isUnimplementedError(e: unknown): boolean {
   if (e && typeof e === 'object' && (e as { code?: unknown }).code === 'UNIMPLEMENTED') return true;
   return /not implemented|unimplemented/i.test(errorText(e));
 }
+
+/** На телефоні немає програми, що відкриває цей тип файлу (код NO_APP з SaveFilePlugin.open). */
+export function isNoAppError(e: unknown): boolean {
+  if (e instanceof PdfStageError) return isNoAppError(e.cause);
+  return Boolean(e && typeof e === 'object' && (e as { code?: unknown }).code === 'NO_APP');
+}

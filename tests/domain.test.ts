@@ -20,6 +20,7 @@ import {
 } from '../src/domain/cvOps.ts';
 import { DOC, rodoText } from '../src/domain/docText.ts';
 import { MESSAGES } from '../src/domain/i18n/index.ts';
+import { UI_LANGS } from '../src/domain/lang.ts';
 import { qualityChecks } from '../src/domain/quality.ts';
 import { buildPdfDocument, pdfFileName } from '../src/domain/pdf.ts';
 import { TEMPLATES, TEMPLATE_META } from '../src/domain/templates.ts';
@@ -86,14 +87,11 @@ test('klauzula RODO: wariant bieżący, przyszły, stanowisko i angielski', () =
   assert.match(en, /future recruitment/);
 });
 
-test('interfejs: PL, UK i EN mają te same klucze i niepuste teksty', () => {
+test('interfejs: wszystkie języki (PL, UK, EN, ES, IT, DE, RU) mają te same klucze i niepuste teksty', () => {
   const pl = Object.keys(MESSAGES.pl).sort();
-  assert.deepEqual(Object.keys(MESSAGES.en).sort(), pl);
-  assert.deepEqual(Object.keys(MESSAGES.uk).sort(), pl);
-  for (const k of pl) {
-    for (const lang of ['pl', 'uk', 'en'] as const) {
-      assert.ok(MESSAGES[lang][k as keyof typeof MESSAGES.pl].trim().length > 0, `${lang}.${k}`);
-    }
+  for (const lang of UI_LANGS) {
+    assert.deepEqual(Object.keys(MESSAGES[lang]).sort(), pl, lang);
+    for (const k of pl) assert.ok(MESSAGES[lang][k as keyof typeof MESSAGES.pl].trim().length > 0, `${lang}.${k}`);
   }
 });
 
@@ -142,7 +140,7 @@ test('normalizeCv naprawia uszkodzone dane i odrzuca nie-obiekty', () => {
     tpl: 'nieznany',
     accent: 'pink',
     density: 1,
-    lang: 'de',
+    lang: 'xx',
     rodo: 'x',
     data: {
       basics: { name: 'Jan', email: 42 },
@@ -157,6 +155,10 @@ test('normalizeCv naprawia uszkodzone dane i odrzuca nie-obiekty', () => {
   assert.equal(cv.density, 'normal');
   assert.equal(cv.lang, 'pl');
   assert.equal(cv.rodo, 'current');
+  // мови Спринту 7 зберігаються; без поля rodo німецьке CV отримує типове «без клаузули»
+  assert.equal(normalizeCv({ lang: 'de' })?.lang, 'de');
+  assert.equal(normalizeCv({ lang: 'de' })?.rodo, 'none');
+  assert.equal(normalizeCv({ lang: 'it', rodo: 'future' })?.rodo, 'future');
   assert.equal(cv.data.basics.name, 'Jan');
   assert.equal(cv.data.basics.email, '');
   assert.equal(cv.data.experience.length, 1);

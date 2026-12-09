@@ -49,10 +49,6 @@
   /* lekko „przekrzywiona teczka" */
   transform: rotate(-4deg);
 }
-.lang-seg {
-  flex: none;
-}
-
 /* ---------- nawigacja ---------- */
 .nav {
   position: fixed;
@@ -157,7 +153,7 @@
     align-items: center;
     justify-content: space-between;
     width: var(--rail-w);
-    padding: 24px 0;
+    padding: calc(24px + var(--safe-t)) 0 calc(24px + var(--safe-b));
     border-right: 1px solid var(--line);
   }
   .brand {
@@ -167,14 +163,6 @@
   .brand-name {
     font-size: 13px;
     letter-spacing: 0;
-  }
-  .lang-seg {
-    flex-direction: column;
-    border-radius: 22px;
-  }
-  .lang-seg button {
-    min-width: 44px;
-    padding: 0;
   }
   .nav {
     inset: 50% auto auto 0;

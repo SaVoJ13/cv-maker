@@ -18,6 +18,8 @@ import { ACCENTS, DENSITY, LEVELS } from './constants';
 import { LEGACY_TEMPLATES, SIDEBAR, TEMPLATES, TEMPLATE_META } from './templates';
 import { clampLines, normalizeExtras } from './extras';
 import { DOC, rodoText, type DocStrings } from './docText';
+import { DOC_LANGS, defaultRodo } from './lang';
+import { SAMPLE_TEXT } from './sampleData';
 
 /* ---------- małe narzędzia ---------- */
 
@@ -137,7 +139,7 @@ export function blankCv(lang: DocLang = 'pl', name = '', opts: Partial<Pick<Cv, 
     tpl: opts.tpl ?? 'classic',
     accent: opts.accent ?? 'navy',
     density: 'normal',
-    rodo: 'current',
+    rodo: defaultRodo(lang),
     rodoTarget: '',
     autoFit: false,
     example: false,
@@ -166,19 +168,23 @@ const SAMPLE_PHOTO =
       '<path d="M60 500c0-110 62-170 140-170s140 60 140 170z" fill="#8a9bb0"/></svg>',
   );
 
-/** Przykładowe CV na pulpicie. Wszystkie dane są zmyślone. */
-export function sampleCv(): Cv {
-  const c = blankCv('pl', 'Frontend Developer – przykład');
+/**
+ * Przykładowe CV na pulpicie. Wszystkie dane są zmyślone.
+ * Мова прикладу = мова документа: назви розділів і зміст однією мовою (тексти в `sampleData.ts`).
+ */
+export function sampleCv(lang: DocLang = 'pl'): Cv {
+  const T = SAMPLE_TEXT[lang];
+  const c = blankCv(lang, T.cvName);
   c.example = true;
   c.tpl = 'modern';
   c.data = {
     basics: {
-      name: 'Anna Kowalska',
+      name: T.name,
       title: 'Frontend Developer',
-      email: 'anna.kowalska@example.com',
-      phone: '+48 600 100 200',
-      city: 'Warszawa',
-      link: 'linkedin.com/in/anna-kowalska-example',
+      email: T.email,
+      phone: T.phone,
+      city: T.city,
+      link: T.link,
       address: '',
       birthDate: '',
       birthPlace: '',
@@ -190,56 +196,40 @@ export function sampleCv(): Cv {
       photoSize: PHOTO_DEFAULT.size,
       photoShape: 'circle',
     },
-    summary:
-      'Frontend Developer z 4-letnim doświadczeniem w budowie aplikacji w React i TypeScript dla e-commerce i fintechu. Skracam czas ładowania stron i upraszczam proces zakupowy, co przekłada się na wzrost konwersji. Szukam zespołu, w którym mogę rozwijać design system i dbać o dostępność.',
+    summary: T.summary,
     experience: [
       {
         id: uid(),
         role: 'Frontend Developer',
-        company: 'Nova Commerce Sp. z o.o.',
-        city: 'Warszawa',
+        company: T.exp1.company,
+        city: T.exp1.city,
         from: '03.2023',
         to: '',
         current: true,
-        bullets: [
-          'Przepisanie koszyka i procesu płatności na React i TypeScript, co zwiększyło konwersję o 12%',
-          'Skrócenie czasu ładowania strony głównej z 4,1 s do 1,8 s dzięki code splittingowi i optymalizacji obrazów',
-          'Wdrożenie biblioteki komponentów używanej przez 5 zespołów produktowych',
-          'Prowadzenie code review i mentoring 2 młodszych programistów',
-        ].join('\n'),
+        bullets: T.exp1.bullets.join('\n'),
       },
       {
         id: uid(),
         role: 'Junior Frontend Developer',
-        company: 'Pixelhaus Studio',
-        city: 'Kraków',
+        company: T.exp2.company,
+        city: T.exp2.city,
         from: '07.2021',
         to: '02.2023',
         current: false,
-        bullets: [
-          'Realizacja 14 serwisów internetowych dla klientów z sektora MŚP w HTML, SCSS i JavaScript',
-          'Integracja REST API oraz płatności online',
-          'Poprawa dostępności serwisów do poziomu WCAG 2.1 AA',
-        ].join('\n'),
+        bullets: T.exp2.bullets.join('\n'),
       },
     ],
-    education: [
-      { id: uid(), school: 'Politechnika Warszawska', degree: 'Inżynier', field: 'Informatyka', from: '2017', to: '2021' },
-    ],
+    education: [{ id: uid(), school: T.edu.school, degree: T.edu.degree, field: T.edu.field, from: '2017', to: '2021' }],
     skillsHard: 'React, TypeScript, JavaScript (ES6+), HTML5, CSS/SCSS, Next.js, Jest, Git, REST API, Figma',
-    skillsSoft: 'Komunikacja w zespole, Rozwiązywanie problemów, Zarządzanie czasem, Mentoring',
-    languages: [
-      { id: uid(), name: 'Polski', level: 'native' },
-      { id: uid(), name: 'Angielski', level: 'C1' },
-      { id: uid(), name: 'Niemiecki', level: 'A2' },
-    ],
-    interests: 'Bieganie, fotografia, wolontariat w fundacji uczącej programowania dzieci',
+    skillsSoft: T.skillsSoft,
+    languages: T.languages.map(([name, level]) => ({ id: uid(), name, level })),
+    interests: T.interests,
     // демо-дані для шаблону Student (друкуються лише в ньому)
-    courses: 'Kurs Excel (poziom średniozaawansowany)\nProjekt zaliczeniowy: sklep internetowy w React',
+    courses: T.courses,
     // демо-дані для шаблонів Kierowca і Fachowiec (кожен друкує лише свій блок): галерея й порожній попередній перегляд показують блок з дозволами
     extras: {
-      driver: { categories: ['B', 'C', 'CE'], code95: true, tachograph: true, adr: false, udt: false, fleet: 'Ciągnik siodłowy z naczepą', routes: ['PL', 'UE'] },
-      tech: { sep: 'E do 1 kV', welding: ['MIG', 'MAG', 'TIG'], cnc: '', drawings: true, bhp: true, certs: ['Operator suwnic'] },
+      driver: { categories: ['B', 'C', 'CE'], code95: true, tachograph: true, adr: false, udt: false, fleet: T.fleet, routes: ['PL', 'UE'] },
+      tech: { sep: T.sep, welding: ['MIG', 'MAG', 'TIG'], cnc: '', drawings: true, bhp: true, certs: [T.cert] },
     },
   };
   return c;
@@ -271,7 +261,7 @@ const arr = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.fil
  */
 export function normalizeCv(raw: unknown): Cv | null {
   if (!isObj(raw)) return null;
-  const base = blankCv(oneOf(raw.lang, ['pl', 'en'] as const, 'pl'));
+  const base = blankCv(oneOf<DocLang>(raw.lang, DOC_LANGS, 'pl'));
   const d = isObj(raw.data) ? raw.data : {};
   const b = isObj(d.basics) ? d.basics : {};
   const data: CvData = {
@@ -331,7 +321,8 @@ export function normalizeCv(raw: unknown): Cv | null {
     tpl: oneOf<TemplateId>(typeof raw.tpl === 'string' ? (LEGACY_TEMPLATES[raw.tpl] ?? raw.tpl) : raw.tpl, TEMPLATES, 'classic'),
     accent: oneOf<AccentId>(raw.accent, Object.keys(ACCENTS) as AccentId[], 'navy'),
     density: oneOf<DensityId>(raw.density, Object.keys(DENSITY) as DensityId[], 'normal'),
-    rodo: oneOf<RodoMode>(raw.rodo, ['current', 'future'] as const, 'current'),
+    // без поля rodo (старі CV) — значення за замовчуванням мови; для pl/en це 'current', як і раніше
+    rodo: oneOf<RodoMode>(raw.rodo, ['current', 'future', 'none'] as const, defaultRodo(base.lang)),
     rodoTarget: str(raw.rodoTarget),
     autoFit: raw.autoFit === true,
     example: raw.example === true,
@@ -370,7 +361,7 @@ export function showsPhoto(cv: Pick<Cv, 'tpl' | 'data'>): boolean {
   return TEMPLATE_META[cv.tpl].photo && cv.data.basics.photo !== '';
 }
 
-/** Klauzula RODO dla tego dokumentu; przy zdjęciu obejmuje wizerunek. */
+/** Klauzula RODO dla tego dokumentu; przy zdjęciu obejmuje wizerunek. Порожній рядок = клаузули немає (режим none). */
 export function documentClause(cv: Cv): string {
   return rodoText(cv, showsPhoto(cv));
 }

@@ -1,5 +1,5 @@
 /**
- * Польський словник інтерфейсу. Ключі беруться з цього об'єкта, а `en` і `uk` мають містити
+ * Польський словник інтерфейсу. Ключі беруться з цього об'єкта, а решта словників (en, uk, es, it, de, ru) мають містити
  * рівно ті самі ключі, тому відсутній переклад — це помилка компіляції.
  */
 export const pl = {
@@ -37,7 +37,20 @@ export const pl = {
   ver_name: 'Nazwa wersji',
   pdf: 'Pobierz PDF',
   pdf_busy: 'Tworzę PDF…',
-  pdf_saved: 'PDF gotowy.',
+  // екран «CV готове» після експорту PDF (перегляд сторінок)
+  pv_title: 'CV gotowe',
+  pv_downloads: 'Zapisano w folderze „Pobrane”: {name}',
+  pv_share_dest: 'Plik {name} jest gotowy. Zapisz go lub wyślij w oknie „Udostępnij”.',
+  pv_browser: 'Pobrano plik {name}.',
+  pv_loading: 'Przygotowuję podgląd…',
+  pv_region: 'Strony gotowego PDF',
+  pv_page: 'Strona {n} z {total}',
+  pv_fallback: 'Podgląd nie jest dostępny na tym urządzeniu. Otwórz CV w aplikacji do PDF.',
+  pv_open: 'Otwórz w aplikacji PDF',
+  pv_back: 'Wróć do edycji',
+  pv_no_app: 'Brak aplikacji do otwierania PDF. Użyj „Udostępnij”, aby zapisać lub wysłać plik.',
+  pv_open_fail: 'Nie udało się otworzyć pliku.',
+  pv_share_fail: 'Nie udało się udostępnić pliku.',
   saved_title: 'Zapisano na telefonie',
   saved_text: 'Plik jest w folderze „Pobrane” (Downloads). Znajdziesz go w aplikacji Pliki.',
   saved_done: 'Gotowe',
@@ -70,6 +83,7 @@ export const pl = {
   pass_stub_note: 'Zakup testowy (tryb deweloperski): nic nie jest pobierane z konta.',
   pass_unavailable: 'Zakup Pass będzie dostępny w wersji z Google Play.',
   pass_active: 'Pass aktywny do {date}.',
+  pass_pending: 'Płatność oczekuje na potwierdzenie. Pass zostanie przyznany dopiero po jej zakończeniu, wtedy wróć do aplikacji.',
   pass_none: 'Brak aktywnego Pass.',
   gate_req_ads: 'Obejrzyj 2 reklamy, aby pobrać PDF.',
   gate_offline_ads: 'Edytować CV możesz bez internetu. Pobranie PDF wymaga obejrzenia reklam.',
@@ -148,6 +162,7 @@ export const pl = {
   s_rodo: 'Klauzula RODO',
   rodo_current: 'Tylko ta rekrutacja',
   rodo_future: 'Ta i przyszłe rekrutacje',
+  rodo_none: 'Bez klauzuli',
   f_target: 'Stanowisko w klauzuli (opcjonalnie)',
   rodo_note:
     'Klauzula trafia na koniec dokumentu. Dane z art. 22¹ Kodeksu pracy pracodawca przetwarza bez Twojej zgody; zgoda dotyczy danych dodatkowych, np. zainteresowań. Dopasuj treść do wymagań pracodawcy.',
@@ -383,7 +398,8 @@ export const pl = {
   zoom_out: 'Pomniejsz',
   zoom_fit: 'Dopasuj',
   set_title: 'Ustawienia',
-  set_sub: 'Motyw i dane aplikacji.',
+  set_sub: 'Język, motyw i dane aplikacji.',
+  set_lang_desc: 'Menu i przyciski. Język samego CV wybierasz w edytorze: Wygląd → Język dokumentu.',
   set_theme_title: 'Motyw',
   set_theme_desc: 'Arkusz CV zawsze jest biały, niezależnie od motywu.',
   theme_system: 'Systemowy',
