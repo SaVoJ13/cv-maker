@@ -19,6 +19,9 @@ import { DOC } from '../../src/domain/docText.ts';
 import type { Cv, DocLang, TemplateId } from '../../src/domain/types.ts';
 import { layoutPages, orphanHeadings } from '../pdfLayout.ts';
 import { documentClause } from '../../src/domain/cvOps.ts';
+import { printableCv } from '../../src/domain/glyphs.ts';
+import { mainHas } from '../../src/domain/cvOps.ts';
+const mainHasInterests = (t: TemplateId) => mainHas(t).interests;
 import { expectedHeadings, expectedTexts, fixture, type FixtureId } from './fixtures.ts';
 import { analyze, bare, flat, itemContrast, nearest, pdfBytes, photoPng, quadrantPhoto, renderPage, type PdfInfo, type TextItem } from './lib.ts';
 
@@ -54,7 +57,8 @@ function missingGlyphs(text: string): string[] {
 }
 /** Увесь текст, який шаблон може надрукувати для цього CV (дані + підписи мовою документа). */
 function cvText(cv: Cv): string {
-  return JSON.stringify(cv.data).replace(/data:image[^"]*/g, '') + JSON.stringify(DOC[cv.lang]);
+  // текст, який справді друкується (з 1.0.5 без символів поза шрифтом, PDF-04)
+  return JSON.stringify(printableCv(cv).data).replace(/data:image[^"]*/g, '') + JSON.stringify(DOC[cv.lang]);
 }
 
 /* ---------- перевірки одного PDF ---------- */
@@ -153,16 +157,15 @@ async function auditOne(cv: Cv, fx: string, photo?: string): Promise<{ fail: str
   if (!created) fail.push(`${tag}: PDF порожній`);
 
   const t = textProblems(cv, info);
-  // емодзі: відоме обмеження шрифту — записуємо як WARN, тест не падає
-  const knownLimit = fx === 'emoji';
+  // з 1.0.5 емодзі прибираються (PDF-04), тож і фікстура emoji мусить пройти всі перевірки
+  const knownLimit = false;
   rec(cv.tpl, cv.lang, fx, '2 текст копіюється', t.fail, knownLimit, `${expectedTexts(cv).length} фрагментів збіглися`);
   if (knownLimit) t.fail.length = 0;
   if (t.warn.length) rec(cv.tpl, cv.lang, fx, '2b розрядка літер', t.warn, true);
   fail.push(...t.fail.map((x) => `${tag}: ${x}`));
 
   const glyphs = missingGlyphs(cvText(cv));
-  if (fx === 'emoji') rec(cv.tpl, cv.lang, fx, '3 гліфи', glyphs, true);
-  else {
+  {
     rec(cv.tpl, cv.lang, fx, '3 гліфи', glyphs, false, 'усі кодові точки є в Roboto (4 накреслення)');
     fail.push(...glyphs.map((x) => `${tag}: немає гліфа ${x}`));
   }
@@ -246,14 +249,19 @@ for (const lang of ['pl', 'ru'] as const)
   });
 
 /* ---------- B5b: емодзі (документуємо поведінку) ---------- */
-test('B5 емодзі: PDF створюється, поведінку задокументовано', async () => {
+test('B5 емодзі: прибираються з PDF без порожніх прямокутників і зайвих пробілів (PDF-04)', async () => {
   const fails: string[] = [];
   for (const tpl of TEMPLATES) {
     const r = await auditOne(fixture('emoji', 'pl', tpl), 'emoji', await PHOTO);
-    const txt = r.info.pageText.join('\n');
-    rec(tpl, 'pl', 'emoji', 'B5 емодзі у витягнутому тексті', /🏃|📷|☕/u.test(txt) ? ['емодзі є в тексті, але у шрифті гліфа немає (на папері порожній прямокутник або нічого)'] : ['емодзі зникли з тексту'], true);
-    // гліфів емодзі немає — це очікувано; решта перевірок мусить пройти
-    fails.push(...r.fail.filter((f) => !/🏃|📷|☕|U\+1F|U\+2615/.test(f)));
+    const txt = flat(docText(r.info));
+    const p: string[] = [];
+    if (/🏃|📷|☕/u.test(txt)) p.push('емодзі є в тексті PDF');
+    if (/\u0000/.test(txt)) p.push('у тексті є U+0000 (порожній гліф)');
+    // у бічній колонці (panel, nordic) інтереси — окремими рядками, в основній — через кому
+    const want = SIDEBAR[tpl] && !mainHasInterests(tpl) ? ['Bieganie', 'Fotografia', 'Kawa'] : ['Bieganie, Fotografia, Kawa'];
+    for (const w of want) if (!txt.includes(w)) p.push(`немає «${w}»`);
+    rec(tpl, 'pl', 'emoji', 'B5 емодзі прибрано', p, false, 'емодзі немає, текст «Bieganie, Fotografia, Kawa»');
+    fails.push(...r.fail, ...p.map((x) => `${tpl}×pl×emoji: ${x}`));
   }
   assert.deepEqual(fails, [], fails.join('\n'));
 });

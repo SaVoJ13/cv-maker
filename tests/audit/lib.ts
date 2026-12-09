@@ -1,5 +1,5 @@
 /**
- * Аудит PDF (v1.0.4): спільний код. PDF створюється тим самим buildPdfDocument, що й у застосунку,
+ * Аудит PDF: спільний код. PDF створюється тим самим planPdfDocument/buildPdfDocument, що й у застосунку,
  * і тим самим рушієм pdfmake 0.2.7 (збірка pdfmake.js + vfs_fonts.js з Roboto). Відмінність від застосунку
  * лише в обгортці: у браузері — getBlob, тут — getBuffer (ті самі байти документа).
  * Фото в застосунку готує shapedPng (canvas браузера); тут те саме робить photoPng через @napi-rs/canvas
@@ -8,7 +8,7 @@
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { buildPdfDocument } from '../../src/domain/pdf.ts';
+import { planPdfDocument } from '../../src/export/pdfPlan.ts';
 import { showsPhoto } from '../../src/domain/cvOps.ts';
 import { squareCrop, type PhotoCrop } from '../../src/domain/photo.ts';
 import type { Cv } from '../../src/domain/types.ts';
@@ -42,8 +42,9 @@ export const napi = require('@napi-rs/canvas') as {
 export const sha256 = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex');
 
 /** PDF байтами: як createPdfBlob у застосунку (фото лише коли шаблон його показує). */
-export function pdfBytes(cv: Cv, photoPng?: string): Promise<Uint8Array> {
-  const doc = buildPdfDocument(cv, showsPhoto(cv) ? photoPng : undefined);
+export async function pdfBytes(cv: Cv, photoPng?: string): Promise<Uint8Array> {
+  // той самий план документа, що й у createPdfBlob (з 1.0.5: перенесення бічної колонки)
+  const doc = await planPdfDocument(cv, showsPhoto(cv) ? photoPng : undefined, pdfMake);
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('pdfmake timeout')), 60_000);
     try {

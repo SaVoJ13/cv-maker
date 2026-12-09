@@ -1,7 +1,9 @@
+import { safeNamePart } from './fileName';
+import { printableCv } from './glyphs';
 import type { Cv, TemplateId } from './types';
 import { ACCENTS, DENSITY } from './constants';
 import { SIDEBAR } from './templates';
-import { tint } from './color';
+import { contrastRatio, mixHex, tint } from './color';
 import { DOC } from './docText';
 import { extrasView } from './extrasView';
 import { qrView } from './qrView';
@@ -37,6 +39,8 @@ export interface PdfDocDefinition {
   footer: (currentPage: number, pageCount: number) => unknown;
   pageBreakBefore: (node: LaidOutNode, followingNodesOnPage: LaidOutNode[]) => boolean;
   background?: (currentPage: number) => unknown;
+  /** Службове (не для pdfmake): «тримати з наступним» для вузлів бічної колонки */
+  sideKeep?: boolean[];
 }
 
 const INK = '#1b1f24';
@@ -54,6 +58,8 @@ const PAGE_H = 841.89;
 /** Paski boczne: szerokość, wewnętrzny margines i odstęp od treści głównej */
 const SIDE_W: Partial<Record<TemplateId, number>> = { panel: 176, creative: 168, nordic: 176 };
 const SIDE_PAD = 18;
+/** Нижня межа бічної колонки від краю сторінки, pt (див. sidebarMeasureDoc) */
+const SIDE_BOTTOM = 0;
 const SIDE_GAP = 26;
 const OUTER = 34;
 
@@ -84,7 +90,70 @@ export function keepHeadingWithContent(node: LaidOutNode, followingNodesOnPage: 
   return node.headlineLevel === 1 && !followingNodesOnPage.some((n) => n.headlineLevel === 2);
 }
 
-export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
+/**
+ * Розкладка, яку не можна обчислити без вимірювання шрифтом (її підбирає src/export/pdfPlan.ts).
+ * - sidePages: скільки вузлів бічної колонки на кожній сторінці (за замовчуванням — усі на 1-й, як раніше);
+ * - extraPages: скільки порожніх сторінок додати в кінці, щоб продовженню бічної колонки було де стати.
+ */
+export interface PdfLayoutOptions {
+  sidePages?: number[];
+  extraPages?: number;
+  /**
+   * Для сторінки продовження (індекс = номер сторінки − 1): після якого вузла верхнього рівня content вставити
+   * продовження бічної колонки. Вставляємо в потік (абсолютне положення, місця не займає), а не у фон:
+   * фон нової сторінки pdfmake розкладає посеред списку, і маркер «•» пункту перескакує на рядок фону.
+   */
+  sideAnchors?: (number | undefined)[];
+}
+
+/** Діапазон вузлів бічної колонки для сторінки page (1, 2…), або null, якщо на ній бічної колонки немає. */
+export function sideRange(total: number, page: number, sidePages?: number[]): [number, number] | null {
+  if (!sidePages || !sidePages.length) return page === 1 && total > 0 ? [0, total] : null;
+  let from = 0;
+  for (let i = 0; i < sidePages.length; i++) {
+    const to = i === sidePages.length - 1 ? total : Math.min(total, from + sidePages[i]!);
+    if (i + 1 === page) return to > from ? [from, to] : null;
+    from = to;
+  }
+  return null;
+}
+
+/**
+ * Скільки вузлів бічної колонки (починаючи з from) вміщається на сторінку, за сторінками, на які pdfmake
+ * поклав кожен вузол у документі для вимірювання (sidebarMeasureDoc). Заголовок не лишається сам унизу:
+ * вузли з keepWithNext переходять разом із наступним. Щонайменше один вузол, щоб не зациклитись.
+ */
+export function sideFit(pagesOfNode: (number[] | undefined)[], keepWithNext: boolean[], from: number): number {
+  let n = 0;
+  while (from + n < pagesOfNode.length && (pagesOfNode[from + n] ?? [1]).every((p) => p === 1)) n++;
+  if (from + n >= pagesOfNode.length) return n;
+  while (n > 0 && keepWithNext[from + n - 1]) n--;
+  return Math.max(1, n);
+}
+
+/**
+ * Розрядка (characterSpacing) не більша за 6 % розміру шрифту: інакше pdf.js (Firefox, переглядачі),
+ * pdfminer (частина ATS) і pdftotext копіюють заголовок як «P O D S U M…». Межу знайдено
+ * експериментом tests/audit/spacing-experiment.ts (ламається з ~6,5 %; PDF-10).
+ */
+export const TRACK_MAX = 0.06;
+export function track(spacing: number, fontSize: number): number {
+  return Math.min(spacing, Math.round(fontSize * TRACK_MAX * 100) / 100);
+}
+
+/**
+ * Мінімально змінений колір тексту fg на тлі bg: якщо контраст уже ≥ 4,7:1 (WCAG 4,5 + запас на згладжування й рендер),
+ * колір той самий; інакше крок за кроком (1 %) змішуємо його з toward (білим для світлого тексту, чорним для сірого).
+ */
+export function readable(fg: string, bg: string, toward = '#FFFFFF', min = 4.7): string {
+  let c = fg;
+  for (let t = 0.01; contrastRatio(c, bg) < min && t <= 1; t += 0.01) c = mixHex(fg, toward, t);
+  return c;
+}
+
+export function buildPdfDocument(cv: Cv, photoPng?: string, opts: PdfLayoutOptions = {}): PdfDocDefinition {
+  // символи, яких немає у шрифті (емодзі), прибираємо: інакше в PDF порожні прямокутники (PDF-04)
+  cv = printableCv(cv);
   const L = DOC[cv.lang];
   const d = cv.data;
   const b = d.basics;
@@ -156,7 +225,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
   };
 
   if (tpl === 'modern') {
-    const stack = stackOf({ text: b.name, fontSize: 24, bold: true, color: '#ffffff' }, b.title, { fontSize: 12.5, color: '#ffffff' }, '#E9EEF3', '#D5DDE6');
+    const stack = stackOf({ text: b.name, fontSize: 24, bold: true, color: '#ffffff' }, b.title, { fontSize: 12.5, color: '#ffffff' }, readable('#E9EEF3', ac), readable('#D5DDE6', ac));
     const cell: Node = photo ? { columns: [{ width: '*', stack }, photoNode(headD)], columnGap: 16 } : { stack };
     content.push({
       table: { widths: ['*'], body: [[cell]] },
@@ -172,16 +241,16 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     });
   } else if (tpl === 'executive') {
     content.push(
-      bleed(ac, stackOf({ text: b.name, fontSize: 25, bold: true, color: GOLD_LIGHT }, b.title, { fontSize: 12.5, color: '#ffffff' }, '#EEF2F7', '#D5DDE6')),
+      bleed(ac, stackOf({ text: b.name, fontSize: 25, bold: true, color: GOLD_LIGHT }, b.title, { fontSize: 12.5, color: '#ffffff' }, readable('#EEF2F7', ac), readable('#D5DDE6', ac))),
     );
   } else if (tpl === 'bold') {
     content.push(
       bleed(
         NIGHT,
         stackOf(
-          { text: b.name.toUpperCase(), fontSize: 25, bold: true, color: '#ffffff', characterSpacing: 1.2 },
+          { text: b.name.toUpperCase(), fontSize: 25, bold: true, color: '#ffffff', characterSpacing: track(1.2, 25) },
           b.title.toUpperCase(),
-          { fontSize: 11.5, color: '#D9DEE5', characterSpacing: 1.2 },
+          { fontSize: 11.5, color: '#D9DEE5', characterSpacing: track(1.2, 11.5) },
           '#C9CED6',
           '#B4BAC3',
         ),
@@ -195,7 +264,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
         stackOf(
           { text: b.name, fontSize: 26, bold: true, color: '#ffffff' },
           b.title.toUpperCase(),
-          { fontSize: 11.5, color: '#E3E7EC', characterSpacing: 1.2 },
+          { fontSize: 11.5, color: '#E3E7EC', characterSpacing: track(1.2, 11.5) },
           '#D3D8DF',
           '#BFC6CF',
         ),
@@ -210,7 +279,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     content.push(
       bleed(
         tint(ac),
-        stackOf({ text: b.name, fontSize: 26, bold: true, color: INK }, b.title.toUpperCase(), { fontSize: 11.5, bold: true, color: ac, characterSpacing: 1.1 }, '#444444', GREY),
+        stackOf({ text: b.name, fontSize: 26, bold: true, color: INK }, b.title.toUpperCase(), { fontSize: 11.5, bold: true, color: ac, characterSpacing: track(1.1, 11.5) }, '#444444', GREY),
         { h: 14, color: ac, top: true },
       ),
     );
@@ -220,7 +289,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     content.push(rule(0.8, '#D5D9DF', [0, 8, 0, 0]));
   } else if (tpl === 'elegant') {
     const mid = contentW / 2;
-    content.push({ text: b.name.toUpperCase(), fontSize: 22, characterSpacing: 3.5, alignment: 'center', color: INK });
+    content.push({ text: b.name.toUpperCase(), fontSize: 22, characterSpacing: track(3.5, 22), alignment: 'center', color: INK });
     if (b.title) content.push({ text: b.title, fontSize: 12.5, italics: true, color: ac, alignment: 'center', margin: [0, 4, 0, 0] });
     content.push({
       canvas: [
@@ -282,7 +351,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       text: minimal ? b.name.toUpperCase() : b.name,
       fontSize: minimal ? 21 : 25,
       bold: !minimal,
-      characterSpacing: minimal ? 2.5 : 0,
+      characterSpacing: minimal ? track(2.5, 21) : 0,
       alignment,
       color: INK,
     });
@@ -300,11 +369,11 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     switch (tpl) {
       case 'classic':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.1, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.1, 10.5), margin: [0, top, 0, 2] },
           rule(1, ac, [0, 0, 0, 6]),
         ];
       case 'modern':
-        return [{ text: up, fontSize: 11, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 5] }];
+        return [{ text: up, fontSize: 11, bold: true, color: ac, characterSpacing: track(1.2, 11), margin: [0, top, 0, 5] }];
       case 'panel':
         return [
           { text, fontSize: 12.5, bold: true, color: INK, margin: [0, top, 0, 3] },
@@ -312,27 +381,27 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
         ];
       case 'creative':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.2, 10.5), margin: [0, top, 0, 2] },
           rule(1.6, ac, [0, 0, 0, 6]),
         ];
       case 'nordic':
         return [
-          { text: up, fontSize: 10, bold: true, color: ac, characterSpacing: 1.3, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10, bold: true, color: ac, characterSpacing: track(1.3, 10), margin: [0, top, 0, 2] },
           rule(0.7, '#D5D9DF', [0, 0, 0, 6]),
         ];
       case 'technical':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: 1.2, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: track(1.2, 10.5), margin: [0, top, 0, 2] },
           rule(2.5, ac, [0, 2, 0, 6], 28),
         ];
       case 'ats':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: '#000000', characterSpacing: 1, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: '#000000', characterSpacing: track(1, 10.5), margin: [0, top, 0, 2] },
           rule(0.6, '#8A8F96', [0, 0, 0, 6]),
         ];
       case 'executive':
         return [
-          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.2, 10.5), margin: [0, top, 0, 2] },
           rule(2.5, GOLD, [0, 2, 0, 6], 36),
         ];
       case 'bold':
@@ -340,7 +409,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
           {
             columns: [
               { width: 12, canvas: [{ type: 'rect', x: 0, y: 2.5, w: 7, h: 7, color: ac }] },
-              { width: '*', text: up, fontSize: 11, bold: true, color: NIGHT, characterSpacing: 1.2 },
+              { width: '*', text: up, fontSize: 11, bold: true, color: NIGHT, characterSpacing: track(1.2, 11) },
             ],
             margin: [0, top, 0, 6],
           },
@@ -350,7 +419,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
           {
             columns: [
               { width: 9, canvas: [{ type: 'rect', x: 0, y: 0, w: 4, h: 13, color: ac }] },
-              { width: '*', text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: 1.2 },
+              { width: '*', text: up, fontSize: 10.5, bold: true, color: INK, characterSpacing: track(1.2, 10.5) },
             ],
             margin: [0, top, 0, 6],
           },
@@ -358,7 +427,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       case 'student':
         return [
           {
-            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.1 }]] },
+            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.1, 10.5) }]] },
             layout: {
               hLineWidth: () => 0,
               vLineWidth: () => 0,
@@ -374,7 +443,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       case 'trades':
         return [
           {
-            table: { widths: ['auto'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: 1.1 }]] },
+            table: { widths: ['auto'], body: [[{ text: up, fontSize: 10.5, bold: true, color: ac, characterSpacing: track(1.1, 10.5) }]] },
             layout: {
               hLineWidth: () => 1.2,
               vLineWidth: () => 1.2,
@@ -391,7 +460,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       case 'industrial':
         return [
           {
-            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: '#ffffff', characterSpacing: 1.2 }]] },
+            table: { widths: ['*'], body: [[{ text: up, fontSize: 10.5, bold: true, color: '#ffffff', characterSpacing: track(1.2, 10.5) }]] },
             layout: {
               hLineWidth: () => 0,
               vLineWidth: () => 0,
@@ -407,7 +476,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       case 'elegant': {
         const mid = contentW / 2;
         return [
-          { text: up, fontSize: 10.5, color: ac, characterSpacing: 2.4, alignment: 'center', margin: [0, top, 0, 3] },
+          { text: up, fontSize: 10.5, color: ac, characterSpacing: track(2.4, 10.5), alignment: 'center', margin: [0, top, 0, 3] },
           {
             canvas: [{ type: 'line', x1: mid - 22, y1: 0, x2: mid + 22, y2: 0, lineWidth: 0.8, lineColor: GOLD_LINE }],
             margin: [0, 0, 0, 7],
@@ -416,7 +485,7 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       }
       default:
         return [
-          { text: up, fontSize: 9, color: GREY, characterSpacing: 1.8, margin: [0, top, 0, 2] },
+          { text: up, fontSize: 9, color: GREY, characterSpacing: track(1.8, 9), margin: [0, top, 0, 2] },
           rule(0.5, '#BFC5CC', [0, 0, 0, 6]),
         ];
     }
@@ -584,8 +653,83 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
   // режим «без клаузули»: ні лінії, ні тексту
   const clause = documentClause(cv);
   if (clause) {
-    content.push(rule(0.5, tpl === 'elegant' ? '#D9CFB8' : '#D5D9DF', [0, 18 * k, 0, 6]));
-    content.push({ text: clause, fontSize: 8, italics: true, color: '#666666' });
+    // лінія й клаузула — одним неподільним блоком: клаузула не розривається між сторінками (аудит PDF-12)
+    content.push({
+      stack: [rule(0.5, tpl === 'elegant' ? '#D9CFB8' : '#D5D9DF', [0, 0, 0, 6]), { text: clause, fontSize: 8, italics: true, color: '#666666' }],
+      // відступ — на блоці, як раніше на лінії: на початку сторінки pdfmake його не додає
+      margin: [0, 18 * k, 0, 0],
+      unbreakable: true,
+    });
+  }
+
+  /* ---------- вміст бічної колонки: окремі вузли, щоб залишок можна було перенести на наступну сторінку ---------- */
+  const sideInnerW = sideW - 2 * SIDE_PAD;
+  const sideY0 = tpl === 'creative' ? 44 : 34;
+  const sideX = (side === 'left' ? 0 : PAGE_W - sideW) + SIDE_PAD;
+  /** Новий набір вузлів на кожен виклик (pdfmake змінює вузли під час розкладки); keep — «тримати з наступним». */
+  const sideNodes = (): { nodes: Node[]; keep: boolean[] } => {
+    const nodes: Node[] = [];
+    const keep: boolean[] = [];
+    const add = (node: Node, withNext = false) => {
+      nodes.push(node);
+      keep.push(withNext);
+    };
+    const light = tpl !== 'nordic';
+    const textColor = light ? '#ffffff' : INK;
+    const subColor = light ? readable('#E6EAF0', tpl === 'creative' ? CREATIVE_SIDE : ac) : '#444444';
+    const sideHeading = (text: string, top: number) => {
+      if (light) {
+        add({ text, fontSize: 11, bold: true, color: '#ffffff', margin: [0, top, 0, 3] }, true);
+        add(rule(tpl === 'creative' ? 1.6 : 0.8, tpl === 'creative' ? ac : '#ffffff', [0, 0, 0, 7], sideInnerW), true);
+      } else {
+        add({ text: text.toUpperCase(), fontSize: 9.5, bold: true, color: ac, characterSpacing: track(1.2, 9.5), margin: [0, top, 0, 3] }, true);
+        add(rule(0.8, ac, [0, 0, 0, 7], sideInnerW), true);
+      }
+    };
+    if (photo && tpl === 'panel') add({ image: photo, width: panelD, height: panelD, alignment: 'center', margin: [0, 0, 0, 18] });
+    sideBlocks(cv, L).forEach((blk, i) => {
+      sideHeading(blk.title, i === 0 ? 0 : 18);
+      if (blk.kind === 'rows') {
+        for (const r of blk.rows) {
+          add({ text: r.label, fontSize: 8.5, bold: true, color: textColor, margin: [0, 5, 0, 0] }, true);
+          add({ text: r.value, fontSize: 8.5, color: subColor });
+        }
+      } else if (blk.kind === 'langs') {
+        for (const l of blk.langs) {
+          add({
+            columns: [
+              { width: '*', text: l.name, fontSize: 8.5, bold: true, color: textColor },
+              { width: 'auto', text: l.level, fontSize: 8.5, color: subColor },
+            ],
+            columnGap: 6,
+            margin: [0, 3, 0, 0],
+          });
+        }
+      } else {
+        for (const item of blk.items) add({ text: item, fontSize: 8.5, bold: tpl === 'panel', color: textColor, margin: [0, 3, 0, 0] });
+      }
+    });
+    return { nodes, keep };
+  };
+  const sideKeep = side ? sideNodes().keep : [];
+  /** Блок бічної колонки для сторінки page (абсолютне положення) або null. */
+  const sideBlock = (page: number): Node | null => {
+    const range = side ? sideRange(sideKeep.length, page, opts.sidePages) : null;
+    if (!range) return null;
+    return { absolutePosition: { x: sideX, y: sideY0 }, columns: [{ width: sideInnerW, stack: sideNodes().nodes.slice(range[0], range[1]) }] };
+  };
+
+  // порожні сторінки в кінці: лише коли продовженню бічної колонки бракує сторінок (див. src/export/pdfPlan.ts)
+  for (let i = 0; i < (opts.extraPages ?? 0); i++) content.push({ text: '', pageBreak: 'before' });
+
+  // продовження бічної колонки в потоці: після вузла-якоря (з кінця, щоб індекси не зсувались)
+  const anchored = (opts.sideAnchors ?? [])
+    .map((at, i) => ({ at, page: i + 1 }))
+    .filter((a): a is { at: number; page: number } => a.page > 1 && a.at !== undefined)
+    .sort((x, y) => y.at - x.at);
+  for (const a of anchored) {
+    const block = sideBlock(a.page);
+    if (block) content.splice(a.at + 1, 0, block);
   }
 
   /* ---------- tło: kolorowe prostokąty i paski boczne (zawartość paska tylko na pierwszej stronie) ---------- */
@@ -601,51 +745,9 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
       if (tpl === 'creative') {
         out.push({ canvas: [{ type: 'rect', x: 0, y: 0, w: PAGE_W, h: 8, color: ac }], absolutePosition: { x: 0, y: 0 } });
       }
-      if (currentPage === 1) {
-        const innerW = sideW - 2 * SIDE_PAD;
-        const light = tpl !== 'nordic';
-        const textColor = light ? '#ffffff' : INK;
-        const subColor = light ? '#E6EAF0' : '#444444';
-        const sideHeading = (text: string, top: number): Node[] =>
-          light
-            ? [
-                { text, fontSize: 11, bold: true, color: '#ffffff', margin: [0, top, 0, 3] },
-                rule(tpl === 'creative' ? 1.6 : 0.8, tpl === 'creative' ? ac : '#ffffff', [0, 0, 0, 7], innerW),
-              ]
-            : [
-                { text: text.toUpperCase(), fontSize: 9.5, bold: true, color: ac, characterSpacing: 1.2, margin: [0, top, 0, 3] },
-                rule(0.8, ac, [0, 0, 0, 7], innerW),
-              ];
-        const nodes: Node[] = [];
-        if (photo && tpl === 'panel') nodes.push({ image: photo, width: panelD, height: panelD, alignment: 'center', margin: [0, 0, 0, 18] });
-        sideBlocks(cv, L).forEach((blk, i) => {
-          nodes.push(...sideHeading(blk.title, i === 0 ? 0 : 18));
-          if (blk.kind === 'rows') {
-            for (const r of blk.rows) {
-              nodes.push({ text: r.label, fontSize: 8.5, bold: true, color: textColor, margin: [0, 5, 0, 0] });
-              nodes.push({ text: r.value, fontSize: 8.5, color: subColor });
-            }
-          } else if (blk.kind === 'langs') {
-            for (const l of blk.langs) {
-              nodes.push({
-                columns: [
-                  { width: '*', text: l.name, fontSize: 8.5, bold: true, color: textColor },
-                  { width: 'auto', text: l.level, fontSize: 8.5, color: subColor },
-                ],
-                columnGap: 6,
-                margin: [0, 3, 0, 0],
-              });
-            }
-          } else {
-            for (const item of blk.items) {
-              nodes.push({ text: item, fontSize: 8.5, bold: tpl === 'panel', color: textColor, margin: [0, 3, 0, 0] });
-            }
-          }
-        });
-        const y0 = tpl === 'creative' ? 44 : 34;
-        const x = (side === 'left' ? 0 : PAGE_W - sideW) + SIDE_PAD;
-        out.push({ absolutePosition: { x, y: y0 }, columns: [{ width: innerW, stack: nodes }] });
-      }
+      // 1-ша сторінка (і продовження без якоря) — у фоні; продовження з якорем вставлене в content
+      const block = currentPage === 1 || opts.sideAnchors?.[currentPage - 1] === undefined ? sideBlock(currentPage) : null;
+      if (block) out.push(block);
     }
     return out;
   };
@@ -660,21 +762,50 @@ export function buildPdfDocument(cv: Cv, photoPng?: string): PdfDocDefinition {
     info: { title: `CV ${b.name}`.trim(), author: b.name, subject: 'CV' },
     footer: (currentPage, pageCount) =>
       pageCount > 1
-        ? { text: `${currentPage} / ${pageCount}`, alignment: 'center', fontSize: 8, color: '#999999', margin: [0, 14, 0, 0] }
+        ? { text: `${currentPage} / ${pageCount}`, alignment: 'center', fontSize: 8, color: readable('#999999', tpl === 'elegant' ? CREAM : '#FFFFFF', '#000000'), margin: [0, 14, 0, 0] }
         : { text: '', fontSize: 1 },
     ...(needsBackground ? { background: (currentPage: number) => ({ stack: layers(currentPage) }) } : {}),
+    ...(side ? { sideKeep } : {}),
   };
 }
 
-/** Bezpieczna nazwa pliku: bez polskich znaków i spacji. */
+/**
+ * Документ для вимірювання бічної колонки: її вузли (з from) у сторінці завширшки як колонка й заввишки як
+ * доступне місце (на 1-й сторінці і на наступних). pdfmake розкладає їх так само, як у фоні справжнього документа,
+ * а `id` вузла (side:<номер>) дозволяє дізнатися, на яку сторінку він потрапив. Для шаблонів без бічної колонки — null.
+ */
+export function sidebarMeasureDoc(cv: Cv, photoPng: string | undefined, from: number, page: number): { doc: Record<string, unknown>; keep: boolean[] } | null {
+  const real = buildPdfDocument(cv, photoPng);
+  const side = SIDEBAR[cv.tpl];
+  const sideW = SIDE_W[cv.tpl];
+  if (!side || !sideW || !real.background) return null;
+  // вузли беремо з фону 1-ї сторінки справжнього документа (той самий код, ті самі стилі)
+  const layer = (real.background(1) as { stack: Array<{ columns?: Array<{ stack: Record<string, unknown>[] }> }> }).stack.find((n) => n.columns);
+  const all = layer?.columns?.[0]?.stack ?? [];
+  const keep = sideKeepOf(cv, photoPng);
+  const y0 = cv.tpl === 'creative' ? 44 : 34;
+  const height = page === 1 ? PAGE_H - y0 - SIDE_BOTTOM : PAGE_H - y0 - SIDE_BOTTOM;
+  return {
+    doc: {
+      pageSize: { width: sideW - 2 * SIDE_PAD, height },
+      pageMargins: [0, 0, 0, 0],
+      content: all.slice(from).map((n, i) => ({ ...n, id: `side:${from + i}` })),
+      defaultStyle: real.defaultStyle,
+    },
+    keep,
+  };
+}
+
+/** Прапорці «тримати з наступним» для вузлів бічної колонки (заголовок, лінія під ним, підпис рядка). */
+function sideKeepOf(cv: Cv, photoPng: string | undefined): boolean[] {
+  return buildPdfDocument(cv, photoPng).sideKeep ?? [];
+}
+
+/**
+ * Безпечна назва файлу: «CV_Imie_Nazwisko.pdf» лише з A–Z, 0–9 і «_» (кирилиця транслітерується,
+ * ß → ss, ł → l…), не довша за 60 символів імені; якщо імені немає — «CV.pdf».
+ */
 export function pdfFileName(cv: Pick<Cv, 'name' | 'data'>): string {
-  const base = cv.data.basics.name || cv.name || 'CV';
-  const ascii = base
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ł/g, 'l')
-    .replace(/Ł/g, 'L')
-    .replace(/[^\w]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  return `CV_${ascii || 'cv'}.pdf`;
+  const part = safeNamePart(cv.data.basics.name) || safeNamePart(cv.name);
+  return part ? `CV_${part}.pdf` : 'CV.pdf';
 }

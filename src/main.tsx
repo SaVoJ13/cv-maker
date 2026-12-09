@@ -33,6 +33,10 @@ import '@fontsource/roboto/latin-ext-700.css';
 import '@fontsource/roboto/cyrillic-700.css';
 import './styles.css';
 import { App } from './App';
+import { cleanupShareCache } from './export/cacheCleanup';
+
+// старі тимчасові PDF/копії з кешу (лише Android; файли, старші за 24 год)
+void cleanupShareCache();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Brak elementu #root');

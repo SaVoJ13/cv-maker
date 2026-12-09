@@ -61,26 +61,22 @@ test('C1 ті самі байти: перегляд = «Відкрити» = «�
   }
 });
 
-test('D1 назви файлів pdfFileName: що отримає користувач', () => {
+test('D1 назви файлів pdfFileName: транслітерація, заборонені символи, довжина', () => {
   const name = (n: string) => pdfFileName({ name: '', data: { basics: { name: n } } } as never);
   const cases: [string, string][] = [
     ['Anna Kowalska', 'CV_Anna_Kowalska.pdf'],
     ['Żaneta Gęślą-Łuczak', 'CV_Zaneta_Gesla_Luczak.pdf'],
-    ['Jürgen Weiß', name('Jürgen Weiß')],
-    ['Анна Смирнова', name('Анна Смирнова')],
-    ['Олена Їжакевич', name('Олена Їжакевич')],
-    ['a/b\c:d*e?f"g<h>i|j', name('a/b\c:d*e?f"g<h>i|j')],
-    ['x'.repeat(120), name('x'.repeat(120))],
+    ['Jürgen Weiß', 'CV_Jurgen_Weiss.pdf'],
+    ['Анна Смирнова', 'CV_Anna_Smirnova.pdf'],
+    ['Олена Їжакевич', 'CV_Olena_Izhakevych.pdf'],
+    ['Lucía Fernández Ñúñez', 'CV_Lucia_Fernandez_Nunez.pdf'],
+    ['a/b\\c:d*e?f"g<h>i|j', 'CV_a_b_c_d_e_f_g_h_i_j.pdf'],
+    ['🙂 ✨', 'CV.pdf'],
+    ['', 'CV.pdf'],
   ];
-  const rows = cases.map(([n, got]) => {
-    const out = name(n);
-    assert.equal(out, got);
-    assert.match(out, /^CV_[A-Za-z0-9_]+\.pdf$/, `«${n}»: недозволені символи в назві ${out}`);
-    return `${n.slice(0, 30)} → ${out} (${out.length} симв.)`;
-  });
-  console.log(rows.join('\n'));
-  // фіксуємо поточну поведінку (див. звіт, дефект про кирилицю й довжину)
-  assert.equal(name('Анна Смирнова'), 'CV_cv.pdf');
-  assert.equal(name('Jürgen Weiß'), 'CV_Jurgen_Wei.pdf');
-  assert.equal(name('x'.repeat(120)).length, 127);
+  for (const [n, want] of cases) assert.equal(name(n), want, `«${n}»`);
+  const long = name('Maximilian-Alexander Bartholomew Konstantynopolitańczykiewicz-Wolfeschlegel');
+  assert.match(long, /^CV_[A-Za-z0-9_]+\.pdf$/);
+  assert.ok(long.length <= 3 + 60 + 4, `довжина ${long.length}: ${long}`);
+  assert.equal(name('x'.repeat(120)).length, 3 + 60 + 4);
 });
