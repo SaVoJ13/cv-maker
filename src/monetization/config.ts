@@ -10,11 +10,11 @@
  */
 export const MONETIZATION = {
   /** Zamek na eksporcie PDF (Pass albo 2 reklamy). false = pobieranie zawsze wolne, bez okien. */
-  gatingEnabled: false,
+  gatingEnabled: true,
   /** Reklamy są dostępne (AdMob). true + gatingEnabled=false: reklam nie pokazujemy; false + gatingEnabled=true: tylko tryb deweloperski z reklamami symulowanymi. */
-  adsEnabled: false,
+  adsEnabled: true,
   /** true = zawsze testowe reklamy Google. Nigdy nie klikaj prawdziwych reklam we własnej aplikacji. */
-  testAds: false,
+  testAds: true,
   /** Identyfikator aplikacji AdMob (z tyldą). Testowy Google: ca-app-pub-3940256099942544~3347511713 */
   admobAppId: 'ca-app-pub-2983570541795370~6308389405',
   /** Blok „Nagradzana” (ze ukośnikiem). Testowy Google: ca-app-pub-3940256099942544/5224354917 */
