@@ -1,4 +1,4 @@
-# Сторінка Google Play: назва, короткий і повний опис (7 мов, версія 1.0.6)
+# Сторінка Google Play: назва, короткий і повний опис (7 мов, версія 1.0.6; ASO-правки 10.12, див. `docs/aso-changelog.md`)
 
 Куди вставляти: Play Console → **Grow users → Store presence → Main store listing**. Польська (pl-PL) — мова за замовчуванням.
 Інші мови: **Manage translations → Add your own translations** → обрати мову → скопіювати три поля нижче.
@@ -44,14 +44,14 @@
 
 _Примітка: мова за замовчуванням, актуальний текст із Play Console._
 
-**Назва** (8 / 30):
+**Назва** (20 / 30):
 ```text
-CV Maker
+CV Maker: Kreator CV
 ```
 
-**Короткий опис** (73 / 80):
+**Короткий опис** (71 / 80):
 ```text
-Stwórz profesjonalne CV w kilka minut i zapisz je jako PDF. 15 szablonów.
+15 szablonów CV, gotowe zwroty zawodowe i zapis do PDF bez rejestracji.
 ```
 
 **Повний опис** (1505 / 4000):
@@ -86,19 +86,19 @@ Aplikacja jest przeznaczona dla osób pełnoletnich. Ocena czytelności szablon�
 
 ## English (United States) (en-US)
 
-**Назва** (8 / 30):
+**Назва** (24 / 30):
 ```text
-CV Maker
+CV Maker: Resume Builder
 ```
 
-**Короткий опис** (71 / 80):
+**Короткий опис** (76 / 80):
 ```text
-Create a professional CV in minutes and save it as a PDF. 15 templates.
+15 resume templates, professional phrases and PDF export. No account needed.
 ```
 
-**Повний опис** (1587 / 4000):
+**Повний опис** (1591 / 4000):
 ```text
-CV Maker is a simple CV builder for people looking for a job in Poland and other EU countries. Enter your details, choose a template and save the finished document as a PDF. No account needed.
+CV Maker is a simple resume builder for people looking for a job in Poland and other EU countries. Enter your details, choose a template and save the finished document as a PDF. No account needed.
 
 WHAT YOU GET
 • 15 CV templates: from simple ones that applicant tracking systems (ATS) read easily to more distinctive designs
@@ -131,19 +131,19 @@ The app is intended for adults (18+). The ATS readability rating of the template
 
 _Примітка: звертання на «tú», як в інтерфейсі._
 
-**Назва** (8 / 30):
+**Назва** (26 / 30):
 ```text
-CV Maker
+CV Maker: Crear Currículum
 ```
 
-**Короткий опис** (73 / 80):
+**Короткий опис** (75 / 80):
 ```text
-Crea un CV profesional en pocos minutos y guárdalo en PDF. 15 plantillas.
+15 plantillas de CV, frases profesionales y exportación a PDF sin registro.
 ```
 
-**Повний опис** (1790 / 4000):
+**Повний опис** (1814 / 4000):
 ```text
-CV Maker es un creador de CV sencillo para quienes buscan trabajo en Polonia y en otros países de la UE. Introduces tus datos, eliges una plantilla y guardas el documento terminado en PDF. Sin crear ninguna cuenta.
+CV Maker te ayuda a crear tu currículum de forma sencilla. Es para quienes buscan trabajo en Polonia y en otros países de la UE. Introduces tus datos, eliges una plantilla y guardas el documento terminado en PDF. Sin crear ninguna cuenta.
 
 QUÉ OBTIENES
 • 15 plantillas de CV: desde las sencillas, fáciles de leer para los sistemas de selección (ATS), hasta otras más llamativas
@@ -176,19 +176,19 @@ La app está destinada a personas mayores de edad (18+). La valoración de la le
 
 _Примітка: звертання на «tu», як в інтерфейсі._
 
-**Назва** (8 / 30):
+**Назва** (25 / 30):
 ```text
-CV Maker
+CV Maker: Crea Curriculum
 ```
 
-**Короткий опис** (70 / 80):
+**Короткий опис** (78 / 80):
 ```text
-Crea un CV professionale in pochi minuti e salvalo in PDF. 15 modelli.
+15 modelli di CV, frasi professionali ed esportazione PDF senza registrazione.
 ```
 
-**Повний опис** (1688 / 4000):
+**Повний опис** (1715 / 4000):
 ```text
-CV Maker è un semplice generatore di CV per chi cerca lavoro in Polonia e in altri Paesi dell’UE. Inserisci i tuoi dati, scegli un modello e salva il documento finito in PDF. Senza creare alcun account.
+CV Maker è un semplice strumento per creare un curriculum, pensato per chi cerca lavoro in Polonia e in altri Paesi dell’UE. Inserisci i tuoi dati, scegli un modello e salva il documento finito in PDF. Senza creare alcun account.
 
 COSA OTTIENI
 • 15 modelli di CV: da quelli semplici, facili da leggere per i sistemi di selezione (ATS), a quelli più d’impatto
@@ -221,19 +221,19 @@ L’app è destinata a persone maggiorenni (18+). La valutazione della leggibili
 
 _Примітка: звертання на «du», як в інтерфейсі._
 
-**Назва** (8 / 30):
+**Назва** (30 / 30):
 ```text
-CV Maker
+CV Maker: Lebenslauf erstellen
 ```
 
-**Короткий опис** (67 / 80):
+**Короткий опис** (73 / 80):
 ```text
-Professioneller Lebenslauf in wenigen Minuten als PDF. 15 Vorlagen.
+15 Lebenslauf-Vorlagen, fertige Formulierungen und PDF-Export ohne Konto.
 ```
 
-**Повний опис** (1837 / 4000):
+**Повний опис** (1852 / 4000):
 ```text
-CV Maker ist ein einfacher Lebenslauf-Generator für alle, die in Polen oder einem anderen EU-Land Arbeit suchen. Du gibst deine Daten ein, wählst eine Vorlage und speicherst das fertige Dokument als PDF. Ganz ohne Konto.
+CV Maker ist ein einfacher Weg, einen Lebenslauf zu erstellen, für alle, die in Polen oder einem anderen EU-Land Arbeit suchen. Du gibst deine Daten ein, wählst eine Vorlage und speicherst das fertige Dokument als PDF. Ganz ohne Konto.
 
 DAS BEKOMMST DU
 • 15 Lebenslauf-Vorlagen: von schlichten, für Bewerbermanagementsysteme (ATS) gut lesbaren bis zu auffälligeren Designs
@@ -266,14 +266,14 @@ Die App ist für Volljährige (18+) bestimmt. Die Bewertung der ATS-Lesbarkeit d
 
 _Примітка: звертання на «вы», як в інтерфейсі._
 
-**Назва** (8 / 30):
+**Назва** (24 / 30):
 ```text
-CV Maker
+CV Maker: Создать резюме
 ```
 
-**Короткий опис** (75 / 80):
+**Короткий опис** (73 / 80):
 ```text
-Профессиональное резюме за несколько минут и сохранение в PDF. 15 шаблонов.
+15 шаблонов резюме, готовые профессиональные фразы и PDF без регистрации.
 ```
 
 **Повний опис** (1655 / 4000):
@@ -311,19 +311,19 @@ CV Maker — простой конструктор резюме для тех, �
 
 _Примітка: звертання на «ви»; мови документа без української (так у коді)._
 
-**Назва** (8 / 30):
+**Назва** (28 / 30):
 ```text
-CV Maker
+CV Maker: Конструктор резюме
 ```
 
-**Короткий опис** (76 / 80):
+**Короткий опис** (70 / 80):
 ```text
-Створіть професійне CV за кілька хвилин і збережіть його в PDF. 15 шаблонів.
+15 шаблонів, професійні фрази та резюме польською. PDF без реєстрації.
 ```
 
-**Повний опис** (1602 / 4000):
+**Повний опис** (1606 / 4000):
 ```text
-CV Maker — простий конструктор CV для тих, хто шукає роботу в Польщі та інших країнах ЄС. Ви вводите дані, обираєте шаблон і зберігаєте готовий документ у PDF. Без створення облікового запису.
+CV Maker — простий конструктор резюме для тих, хто шукає роботу в Польщі та інших країнах ЄС. Ви вводите дані, обираєте шаблон і зберігаєте готовий документ у PDF. Без створення облікового запису.
 
 ЩО ВИ ОТРИМУЄТЕ
 • 15 шаблонів CV: від простих, зручних для систем відбору кандидатів (ATS), до виразніших
@@ -356,10 +356,10 @@ PDF БЕЗКОШТОВНО
 
 | Мова | Назва | Короткий | Повний |
 |---|---|---|---|
-| pl-PL | 8 | 73 | 1505 |
-| en-US | 8 | 71 | 1587 |
-| es-ES | 8 | 73 | 1790 |
-| it-IT | 8 | 70 | 1688 |
-| de-DE | 8 | 67 | 1837 |
-| ru-RU | 8 | 75 | 1655 |
-| uk | 8 | 76 | 1602 |
+| pl-PL | 20 | 71 | 1505 |
+| en-US | 24 | 76 | 1591 |
+| es-ES | 26 | 75 | 1814 |
+| it-IT | 25 | 78 | 1715 |
+| de-DE | 30 | 73 | 1852 |
+| ru-RU | 24 | 73 | 1655 |
+| uk | 28 | 70 | 1606 |
