@@ -60,3 +60,30 @@
 `https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=<платформа>&utm_medium=organic&utm_campaign=<мова>-<канал>-<допис>&utm_content=<формат>`
 
 Кожне використане посилання записувати в `CAMPAIGN_TRACKING.csv`. Дані з Play Console переносити вручну; нічого не вигадувати.
+
+## Пакет 1 — готово до відправки (10.12.2026)
+
+Не публікувати повторно в групах, де ви вже надіслали оголошення (3 групи Facebook із `CAMPAIGN_TRACKING.csv`). Лише нові адресати. Відправляє власник; після кожної відправки записати рядок у `CAMPAIGN_TRACKING.csv`. Слів «безкоштовно / без реклами» в текстах немає (рішення власника).
+
+### 1. Telegram «Є РОБОТА | ПОЛЬЩА» (c01), адміністратор у описі каналу, українською
+Перше повідомлення (без посилання; посилання додавати лише після дозволу):
+«Доброго дня! Я розробник Android-застосунку для створення резюме (CV Maker: інтерфейс українською, документ польською та іншими мовами, PDF без реєстрації). Чи можна один раз опублікувати в чаті інформаційний допис із посиланням? Якщо ні, можу просто відповідати на запитання про резюме без посилань. Дякую.»
+Посилання після дозволу: `https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=telegram&utm_medium=organic&utm_campaign=uk-c01-p01&utm_content=post`
+
+### 2. Зелена Лінія (c06), листом через форму/контакт на сайті, польською
+Dzień dobry, nazywam się [imię], tworzę aplikację CV Maker, która pomaga szukającym pracy przygotować CV w kilku językach (w tym po polsku), bez rejestracji. Czy byłaby możliwość krótkiej rozmowy, czy takie narzędzie mogłoby się przydać Państwa podopiecznym? Mogę przygotować materiał (instrukcję, ulotkę) bez zobowiązań. Link do aplikacji: https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=partner&utm_medium=partner&utm_campaign=pl-c06-m01&utm_content=dm
+
+### 3. Punkt Informacji Zawodowej dla Cudzoziemców (c07), польською
+Той самий текст, посилання: `https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=partner&utm_medium=partner&utm_campaign=pl-c07-m01&utm_content=dm`
+
+### 4. Biuro Karier UW (c12), польською
+Той самий текст (замінити «podopiecznym» на «studentom i absolwentom»), посилання: `https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=partner&utm_medium=partner&utm_campaign=pl-c12-m01&utm_content=dm`
+
+### 5. Facebook «Ukraińcy w Łodzi» (c04) і «Foreigners in Lodz» (c05)
+Лише якщо це не ті групи, де ви вже писали. Спочатку запит адміну (UK-A / EN-A з `CONTENT_LIBRARY.md`), потім пост UK-P3 / EN-P3 з посиланнями:
+- c04: `https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=facebook&utm_medium=organic&utm_campaign=uk-c04-p03&utm_content=post`
+- c05: `https://play.google.com/store/apps/details?id=com.savoj13.freecv&utm_source=facebook&utm_medium=organic&utm_campaign=en-c05-p03&utm_content=post`
+
+### Перед відправкою
+- Замінити `[імʼя]` своїм ім'ям (або підписом, як вам зручно).
+- Не надсилати більше 3–4 листів на день і не дублювати в різних групах один текст.
