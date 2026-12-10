@@ -1,4 +1,4 @@
-# Сторінка Google Play: назва, короткий і повний опис (7 мов, версія 1.0.6; ASO-правки 10.12, див. `docs/aso-changelog.md`)
+# Сторінка Google Play: назва, короткий і повний опис (7 мов, версія 1.1.0 з рекламою й Pass; ASO-правки 10.12, див. `docs/aso-changelog.md`)
 
 Куди вставляти: Play Console → **Grow users → Store presence → Main store listing**. Мова за замовчуванням у Play Console — англійська (en-US); решта мов — через перемикач мови на тій самій сторінці.
 Інші мови: **Manage translations → Add your own translations** → обрати мову → скопіювати три поля нижче.
@@ -7,9 +7,10 @@
 програмою (кожен символ, включно з пробілами й переносами рядків, рахується як 1).
 
 Правила, яких дотримано:
-- жодних згадок реклами, Pass, цін і покупок; PDF безкоштовний і без облікового запису (стан збірки 1.0.6: `adsEnabled: false`,
-  `gatingEnabled: false` у `src/monetization/config.ts`); якщо рекламу ввімкнуть знову — оновити описи за `docs/enabling-ads-checklist.md`;
-- кожне твердження звірено з кодом гілки release-1.0.6 (таблиця нижче); немає формулювання «усе працює офлайн»;
+- реклама й Pass описані чесно в блоці «PDF: …» кожної мови: 2 нагородні реклами перед PDF або Pass на 30 днів без реклами й без ліміту PDF,
+  без автоматичного поновлення; ціну Pass не вказано (її показує Google Play); редагування CV працює без інтернету
+  (стан збірки 1.1.0: `adsEnabled: true`, `gatingEnabled: true` у `src/monetization/config.ts`);
+- кожне твердження звірено з кодом гілки release-1.1.0 (таблиця нижче); немає формулювання «усе працює офлайн»;
 - без «найкращий», «№1», кількості користувачів і смайликів;
 - терміни взято з інтерфейсу (`src/domain/i18n/*.ts`) і `docs/translation-review.md`; звертання як в інтерфейсі:
   es/it/de — на «ти», ru/uk — на «ви»;
@@ -34,7 +35,8 @@
 | Кілька версій CV | список CV на головному екрані (`src/components/Dashboard.tsx`, стан `cvs[]`) | так |
 | Резервна копія у файл і перенесення на інший телефон | `src/domain/backup.ts` (`serializeBackup`, `parseBackup`, `planImport`), «Налаштування → Резервна копія» | так |
 | Дані лише на пристрої, без облікового запису й сервера | `localStorage` (`src/store/persist.ts`); у `src/` немає `fetch` / `XMLHttpRequest`; Auto Backup Android вимкнено (1.0.6) | так |
-| Безкоштовний PDF без облікового запису | `gatingEnabled: false` у `src/monetization/config.ts` | так |
+| PDF: 2 нагородні реклами або Pass 30 днів (без автопоновлення), без облікового запису | `gatingEnabled: true`, `adsEnabled: true` у `src/monetization/config.ts`; `ADS_PER_EXPORT` у `src/domain/access.ts`; тексти `gate_*` в `src/domain/i18n/*.ts` | так |
+| Редагування CV без інтернету | `gate_offline_note` в `src/domain/i18n/*.ts` | так |
 | Перегляд CV | живий макет A4 у редакторі (`src/components/Preview.tsx`); сторінки самого PDF — лише після збереження (`PdfPreview.tsx`). Тому в описах «попередній перегляд CV», а не «перегляд PDF перед збереженням» | так |
 
 
@@ -54,7 +56,7 @@ CV Maker: Kreator CV
 15 szablonów CV, gotowe zwroty zawodowe i zapis do PDF bez rejestracji.
 ```
 
-**Повний опис** (1505 / 4000):
+**Повний опис** (1635 / 4000):
 ```text
 CV Maker to prosty kreator CV dla osób, które szukają pracy w Polsce. Wpisujesz dane, wybierasz szablon i zapisujesz gotowy dokument w PDF. Bez zakładania konta.
 
@@ -73,8 +75,8 @@ CO ZYSKUJESZ
 TWOJE DANE ZOSTAJĄ NA TELEFONIE
 CV, zdjęcie i dane osobowe są zapisywane na Twoim urządzeniu. Aplikacja nie wymaga konta i nie wysyła Twoich CV na żaden serwer.
 
-PDF ZA DARMO
-Zapis gotowego CV w PDF jest bezpłatny i nie wymaga zakładania konta. Tworzenie, edycja i podgląd CV są bez ograniczeń.
+PDF: REKLAMY LUB PASS
+Tworzenie, edycja i podgląd CV są bez ograniczeń, a CV możesz edytować także bez internetu. Aby pobrać PDF, obejrzyj 2 reklamy albo kup Pass 30 dni: bez reklam i bez limitu PDF, bez automatycznego odnawiania. Cenę Pass pokazuje Google Play.
 
 DLA KOGO
 Dla osób szukających pracy: kierowców, pracowników magazynu i produkcji, budowlańców, studentów, specjalistów biurowych i wszystkich, którzy chcą szybko przygotować czytelne CV.
@@ -96,7 +98,7 @@ CV Maker: Resume Builder
 15 resume templates, professional phrases and PDF export. No account needed.
 ```
 
-**Повний опис** (1591 / 4000):
+**Повний опис** (1700 / 4000):
 ```text
 CV Maker is a simple resume builder for people looking for a job in Poland and other EU countries. Enter your details, choose a template and save the finished document as a PDF. No account needed.
 
@@ -116,8 +118,8 @@ WHAT YOU GET
 YOUR DATA STAYS ON YOUR PHONE
 Your CVs, photo and personal data are saved on your device. The app needs no account and does not send your CVs to any server.
 
-FREE PDF
-Saving your finished CV as a PDF is free and needs no account. You can create, edit and preview your CVs without limits.
+PDF: ADS OR PASS
+Creating, editing and previewing your CVs has no limits, and you can edit your CV offline. To download a PDF, watch 2 ads or buy a 30-day Pass: no ads, no PDF limit, no automatic renewal. Google Play shows the Pass price.
 
 WHO IT IS FOR
 For job seekers: drivers, warehouse and production workers, construction workers, students, office professionals and anyone who wants to put together a clear CV quickly.
@@ -141,7 +143,7 @@ CV Maker: Crear Currículum
 15 plantillas de CV, frases profesionales y exportación a PDF sin registro.
 ```
 
-**Повний опис** (1814 / 4000):
+**Повний опис** (1961 / 4000):
 ```text
 CV Maker te ayuda a crear tu currículum de forma sencilla. Es para quienes buscan trabajo en Polonia y en otros países de la UE. Introduces tus datos, eliges una plantilla y guardas el documento terminado en PDF. Sin crear ninguna cuenta.
 
@@ -161,8 +163,8 @@ QUÉ OBTIENES
 TUS DATOS SE QUEDAN EN TU TELÉFONO
 Los CV, la foto y tus datos personales se guardan en tu dispositivo. La app no requiere ninguna cuenta y no envía tus CV a ningún servidor.
 
-PDF GRATIS
-Guardar el CV terminado en PDF es gratis y no requiere cuenta. Puedes crear, editar y previsualizar tus CV sin límites.
+PDF: ANUNCIOS O PASS
+Crear, editar y previsualizar tus CV no tiene límites, y puedes editar el CV sin internet. Para descargar el PDF, mira 2 anuncios o compra el Pass de 30 días: sin anuncios ni límite de PDF, sin renovación automática. Google Play muestra el precio del Pass.
 
 PARA QUIÉN
 Para quienes buscan trabajo: conductores, personal de almacén y producción, trabajadores de la construcción, estudiantes, profesionales de oficina y cualquiera que quiera preparar rápidamente un CV claro.
@@ -186,7 +188,7 @@ CV Maker: Crea Curriculum
 15 modelli di CV, frasi professionali ed esportazione PDF senza registrazione.
 ```
 
-**Повний опис** (1715 / 4000):
+**Повний опис** (1887 / 4000):
 ```text
 CV Maker è un semplice strumento per creare un curriculum, pensato per chi cerca lavoro in Polonia e in altri Paesi dell’UE. Inserisci i tuoi dati, scegli un modello e salva il documento finito in PDF. Senza creare alcun account.
 
@@ -206,8 +208,8 @@ COSA OTTIENI
 I TUOI DATI RESTANO SUL TELEFONO
 I CV, la foto e i dati personali vengono salvati sul tuo dispositivo. L’app non richiede alcun account e non invia i tuoi CV a nessun server.
 
-PDF GRATIS
-Salvare il CV finito in PDF è gratuito e non richiede un account. Puoi creare, modificare e visualizzare in anteprima i tuoi CV senza limiti.
+PDF: ANNUNCI O PASS
+Creare, modificare e visualizzare in anteprima i tuoi CV non ha limiti, e puoi modificare il CV anche senza internet. Per scaricare il PDF guarda 2 annunci oppure acquista il Pass di 30 giorni: niente annunci e nessun limite di PDF, senza rinnovo automatico. Il prezzo del Pass è mostrato da Google Play.
 
 PER CHI È
 Per chi cerca lavoro: autisti, addetti al magazzino e alla produzione, operai edili, studenti, impiegati e chiunque voglia preparare in fretta un CV chiaro.
@@ -231,7 +233,7 @@ CV Maker: Lebenslauf erstellen
 15 Lebenslauf-Vorlagen, fertige Formulierungen und PDF-Export ohne Konto.
 ```
 
-**Повний опис** (1882 / 4000):
+**Повний опис** (2057 / 4000):
 ```text
 Mit CV Maker kannst du ganz einfach einen Lebenslauf erstellen – für alle, die in Polen oder einem anderen EU-Land Arbeit suchen. Du gibst deine Daten ein, wählst eine Vorlage und speicherst das fertige Dokument als PDF. Ganz ohne Konto.
 
@@ -251,8 +253,8 @@ DAS BEKOMMST DU
 DEINE DATEN BLEIBEN AUF DEINEM HANDY
 Lebensläufe, Foto und persönliche Daten werden auf deinem Gerät gespeichert. Die App braucht kein Konto und sendet deine Lebensläufe an keinen Server.
 
-PDF KOSTENLOS
-Den fertigen Lebenslauf als PDF zu speichern ist kostenlos und ohne Konto möglich. Du kannst deine Lebensläufe unbegrenzt erstellen, bearbeiten und in der Vorschau ansehen.
+PDF: WERBUNG ODER PASS
+Lebensläufe erstellen, bearbeiten und in der Vorschau ansehen ist unbegrenzt möglich, und du kannst deinen Lebenslauf auch ohne Internet bearbeiten. Zum Herunterladen des PDF siehst du 2 Werbespots an oder kaufst den 30-Tage-Pass: keine Werbung und kein PDF-Limit, keine automatische Verlängerung. Den Preis des Pass zeigt Google Play an.
 
 FÜR WEN
 Für Arbeitsuchende: Berufskraftfahrer, Lager- und Produktionsmitarbeiter, Bauarbeiter, Studierende, Bürofachkräfte und alle, die schnell einen übersichtlichen Lebenslauf erstellen möchten.
@@ -276,7 +278,7 @@ CV Maker: Создать резюме
 15 шаблонов резюме, готовые профессиональные фразы и PDF без регистрации.
 ```
 
-**Повний опис** (1655 / 4000):
+**Повний опис** (1809 / 4000):
 ```text
 CV Maker — простой конструктор резюме для тех, кто ищет работу в Польше и других странах ЕС. Вы вводите данные, выбираете шаблон и сохраняете готовый документ в PDF. Без регистрации.
 
@@ -296,8 +298,8 @@ CV Maker — простой конструктор резюме для тех, �
 ВАШИ ДАННЫЕ ОСТАЮТСЯ НА ТЕЛЕФОНЕ
 Резюме, фото и личные данные сохраняются на вашем устройстве. Приложению не нужна учётная запись, и оно не отправляет ваши резюме ни на какой сервер.
 
-БЕСПЛАТНЫЙ PDF
-Сохранение готового резюме в PDF бесплатное и не требует регистрации. Создавать, редактировать и просматривать резюме можно без ограничений.
+PDF: РЕКЛАМА ИЛИ PASS
+Создавать, редактировать и просматривать резюме можно без ограничений, а редактировать резюме можно и без интернета. Чтобы скачать PDF, посмотрите 2 рекламы или купите Pass на 30 дней: без рекламы и без ограничений на PDF, без автоматического продления. Цену Pass показывает Google Play.
 
 ДЛЯ КОГО
 Для тех, кто ищет работу: водителей, работников склада и производства, строителей, студентов, офисных специалистов и всех, кто хочет быстро подготовить понятное резюме.
@@ -321,7 +323,7 @@ CV Maker: Конструктор резюме
 15 шаблонів, професійні фрази та резюме польською. PDF без реєстрації.
 ```
 
-**Повний опис** (1606 / 4000):
+**Повний опис** (1744 / 4000):
 ```text
 CV Maker — простий конструктор резюме для тих, хто шукає роботу в Польщі та інших країнах ЄС. Ви вводите дані, обираєте шаблон і зберігаєте готовий документ у PDF. Без створення облікового запису.
 
@@ -341,8 +343,8 @@ CV Maker — простий конструктор резюме для тих, �
 ВАШІ ДАНІ ЛИШАЮТЬСЯ НА ТЕЛЕФОНІ
 CV, фото й особисті дані зберігаються на вашому пристрої. Застосунок не потребує облікового запису й не надсилає ваші CV на жоден сервер.
 
-PDF БЕЗКОШТОВНО
-Збереження готового CV у PDF безкоштовне й не потребує облікового запису. Створювати, редагувати й переглядати CV можна без обмежень.
+PDF: РЕКЛАМА АБО PASS
+Створювати, редагувати й переглядати CV можна без обмежень, а редагувати CV можна й без інтернету. Щоб завантажити PDF, перегляньте 2 реклами або купіть Pass на 30 днів: без реклами й без обмежень на PDF, без автоматичного поновлення. Ціну Pass показує Google Play.
 
 ДЛЯ КОГО
 Для тих, хто шукає роботу: водіїв, працівників складу й виробництва, будівельників, студентів, офісних фахівців і всіх, хто хоче швидко підготувати зрозуміле CV.
@@ -356,10 +358,10 @@ PDF БЕЗКОШТОВНО
 
 | Мова | Назва | Короткий | Повний |
 |---|---|---|---|
-| pl-PL | 20 | 71 | 1505 |
-| en-US | 24 | 76 | 1591 |
-| es-ES | 26 | 75 | 1814 |
-| it-IT | 25 | 78 | 1715 |
-| de-DE | 30 | 73 | 1882 |
-| ru-RU | 24 | 73 | 1655 |
-| uk | 28 | 70 | 1606 |
+| pl-PL | 20 | 71 | 1635 |
+| en-US | 24 | 76 | 1700 |
+| es-ES | 26 | 75 | 1961 |
+| it-IT | 25 | 78 | 1887 |
+| de-DE | 30 | 73 | 2057 |
+| ru-RU | 24 | 73 | 1809 |
+| uk | 28 | 70 | 1744 |
