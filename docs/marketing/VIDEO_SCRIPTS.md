@@ -95,7 +95,7 @@ Hook: «15 szablonów CV — przewiń.» · Кадри: галерея 15 шаб
 Hook: «Nie wiesz, co napisać? Zwroty na gotowo.» · Кадри: «8 галузей» (logistics, drivers, construction, production_cnc, IT, office, retail_food, students), вставка фрази. PL: «Osiem branż, gotowe zwroty do profilu, doświadczenia i umiejętności.» EN: «Eight industries, ready phrases for profile, experience and skills.» Хештеги: #CVphrases #cvtips. Складність: Н.
 
 ### S12. Створення CV без реєстрації (Н)
-Hook: «Bez konta, bez maila — CV od razu.» · Кадри: відкрити → створити → PDF; текст «Без реєстрації». PL: «Nie zakładasz konta. Wpisujesz dane i zapisujesz PDF.» EN: «No account. Enter your details, save the PDF.» Обмеження: «у поточній версії 1.0.6» — не писати «завжди». Хештеги: #bezrejestracji #nosignup. Складність: Н.
+Hook: «Bez konta, bez maila — CV od razu.» · Кадри: відкрити → створити → PDF; текст «Без реєстрації». PL: «Nie zakładasz konta. Wpisujesz dane i zapisujesz PDF.» EN: «No account. Enter your details, save the PDF.» Обмеження (рішення власника 10.12.2026): не згадувати ціну, «безкоштовно» і «без реклами»; лише «без реєстрації». Хештеги: #bezrejestracji #nosignup. Складність: Н.
 
 ### S13. Перевірка якості CV (С)
 Hook: «Czy Twoje CV jest kompletne?» · Кадри: порожнє CV → бракує розділів → заповнити → перевірка зелена. PL: «Aplikacja sprawdza, czy w CV są ważne sekcje, i podpowiada poprawki.» EN: «The app checks for key sections and suggests improvements.» Не писати «пройде ATS». Хештеги: #CVcheck #cvtips. Складність: С.
