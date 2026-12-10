@@ -231,9 +231,9 @@ CV Maker: Lebenslauf erstellen
 15 Lebenslauf-Vorlagen, fertige Formulierungen und PDF-Export ohne Konto.
 ```
 
-**Повний опис** (1852 / 4000):
+**Повний опис** (1882 / 4000):
 ```text
-CV Maker ist ein einfacher Weg, einen Lebenslauf zu erstellen, für alle, die in Polen oder einem anderen EU-Land Arbeit suchen. Du gibst deine Daten ein, wählst eine Vorlage und speicherst das fertige Dokument als PDF. Ganz ohne Konto.
+Mit CV Maker kannst du ganz einfach einen Lebenslauf erstellen – für alle, die in Polen oder einem anderen EU-Land Arbeit suchen. Du gibst deine Daten ein, wählst eine Vorlage und speicherst das fertige Dokument als PDF. Ganz ohne Konto.
 
 DAS BEKOMMST DU
 • 15 Lebenslauf-Vorlagen: von schlichten, für Bewerbermanagementsysteme (ATS) gut lesbaren bis zu auffälligeren Designs
@@ -246,13 +246,13 @@ DAS BEKOMMST DU
 • Tipps und fertige Formulierungen für Berufserfahrung, Kenntnisse und Profil
 • Prüfung, ob dein Lebenslauf alle wichtigen Abschnitte enthält
 • Mehrere Versionen deines Lebenslaufs für verschiedene Stellenanzeigen
-• Sicherung als Datei: So kannst du deine Lebensläufe auf ein anderes Handy übertragen
+• Datensicherung in eine Datei: So kannst du deine Lebensläufe auf ein anderes Handy übertragen
 
 DEINE DATEN BLEIBEN AUF DEINEM HANDY
 Lebensläufe, Foto und persönliche Daten werden auf deinem Gerät gespeichert. Die App braucht kein Konto und sendet deine Lebensläufe an keinen Server.
 
 PDF KOSTENLOS
-Den fertigen Lebenslauf als PDF zu speichern ist kostenlos und ohne Konto möglich. Erstellen, Bearbeiten und Vorschau deiner Lebensläufe sind unbegrenzt.
+Den fertigen Lebenslauf als PDF zu speichern ist kostenlos und ohne Konto möglich. Du kannst deine Lebensläufe unbegrenzt erstellen, bearbeiten und in der Vorschau ansehen.
 
 FÜR WEN
 Für Arbeitsuchende: Berufskraftfahrer, Lager- und Produktionsmitarbeiter, Bauarbeiter, Studierende, Bürofachkräfte und alle, die schnell einen übersichtlichen Lebenslauf erstellen möchten.
@@ -360,6 +360,6 @@ PDF БЕЗКОШТОВНО
 | en-US | 24 | 76 | 1591 |
 | es-ES | 26 | 75 | 1814 |
 | it-IT | 25 | 78 | 1715 |
-| de-DE | 30 | 73 | 1852 |
+| de-DE | 30 | 73 | 1882 |
 | ru-RU | 24 | 73 | 1655 |
 | uk | 28 | 70 | 1606 |
