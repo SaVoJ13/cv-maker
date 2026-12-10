@@ -1,6 +1,6 @@
 # Сторінка Google Play: назва, короткий і повний опис (7 мов, версія 1.0.6; ASO-правки 10.12, див. `docs/aso-changelog.md`)
 
-Куди вставляти: Play Console → **Grow users → Store presence → Main store listing**. Польська (pl-PL) — мова за замовчуванням.
+Куди вставляти: Play Console → **Grow users → Store presence → Main store listing**. Мова за замовчуванням у Play Console — англійська (en-US); решта мов — через перемикач мови на тій самій сторінці.
 Інші мови: **Manage translations → Add your own translations** → обрати мову → скопіювати три поля нижче.
 
 Ліміти Google Play: назва до 30 символів, короткий опис до 80, повний опис до 4000. Кількість символів порахована
@@ -42,7 +42,7 @@
 
 ## Polski (pl-PL)
 
-_Примітка: мова за замовчуванням, актуальний текст із Play Console._
+_Примітка: текст із Play Console (польська не є мовою за замовчуванням)._
 
 **Назва** (20 / 30):
 ```text
