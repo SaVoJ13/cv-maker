@@ -125,17 +125,17 @@ test('облік токенів: витяг, вартість, середні', 
   assert.deepEqual(u, { promptTokens: 1000, outputTokens: 300, thoughtTokens: 200 });
   assert.deepEqual(usageMod.extractUsage(undefined), { promptTokens: 0, outputTokens: 0, thoughtTokens: 0 });
   assert.deepEqual(usageMod.extractUsage({ promptTokenCount: -5, candidatesTokenCount: NaN }), { promptTokens: 0, outputTokens: 0, thoughtTokens: 0 });
-  // 1000*0.33 + 500*2.75 = 330 + 1375 = 1705 мікродолара
-  assert.equal(usageMod.estimateCostMicroUsd('gemini-3.5-flash-lite', u), 1705);
+  // 1000*0.30 + 500*2.50 = 300 + 1250 = 1550 мікродоларів
+  assert.equal(usageMod.estimateCostMicroUsd('gemini-3.5-flash-lite', u), 1550);
   // невідома модель: беремо найдорожчий тариф
-  assert.equal(usageMod.estimateCostMicroUsd('unknown', { promptTokens: 1000, outputTokens: 0, thoughtTokens: 0 }), 1650);
+  assert.equal(usageMod.estimateCostMicroUsd('unknown', { promptTokens: 1000, outputTokens: 0, thoughtTokens: 0 }), 1500);
   const inc = (n: number) => ({ inc: n });
-  const upd = usageMod.statsUpdate('letter', 'gemini-3.5-flash-lite', 'eu', u, inc);
+  const upd = usageMod.statsUpdate('letter', 'gemini-3.5-flash-lite', 'gemini-api', u, inc);
   assert.deepEqual(upd.requests, { inc: 1 });
   assert.deepEqual(upd.promptTokens, { inc: 1000 });
-  assert.deepEqual(upd.costMicroUsd, { inc: 1705 });
+  assert.deepEqual(upd.costMicroUsd, { inc: 1550 });
   assert.deepEqual(upd.byField.letter.thoughtTokens, { inc: 200 });
-  assert.deepEqual(upd.byModel['eu__gemini-3.5-flash-lite'], { requests: { inc: 1 }, costMicroUsd: { inc: 1705 } });
+  assert.deepEqual(upd.byModel['gemini-api__gemini-3.5-flash-lite'], { requests: { inc: 1 }, costMicroUsd: { inc: 1550 } });
   assert.equal(usageMod.averages({}), null);
   const a = usageMod.averages({ requests: 4, promptTokens: 4000, outputTokens: 1200, thoughtTokens: 800, costMicroUsd: 6820 });
   assert.deepEqual(a, { requests: 4, avgPromptTokens: 1000, avgOutputTokens: 300, avgThoughtTokens: 200, avgCostUsd: 0.001705 });

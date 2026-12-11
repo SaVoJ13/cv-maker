@@ -1,5 +1,7 @@
-// ШІ-помічник CV Maker: покращення тексту. Регіон ЄС, без збереження тексту користувача.
+// ШІ-помічник CV Maker: покращення тексту й супровідний лист через Gemini API (платний тариф, передоплата в AI Studio).
+// Сама функція працює в регіоні ЄС, текст користувача не зберігається.
 const { onRequest } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getAppCheck } = require('firebase-admin/app-check');
@@ -13,9 +15,10 @@ initializeApp();
 const db = getFirestore();
 
 const REGION = 'europe-west1';
-// Моделі за порядком пріоритету: далі йдемо лише якщо модель недоступна (404) у цьому регіоні.
-// Регіони обробки: лише ЄС (багаторегіон eu і конкретні регіони), global не використовуємо.
-const AI_LOCATIONS = ['eu', 'europe-west4', 'europe-west1'];
+// Ключ Gemini API лежить у Secret Manager, а не в коді: `firebase functions:secrets:set GEMINI_API_KEY`.
+const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
+// Моделі за порядком пріоритету: далі йдемо лише якщо модель недоступна (404).
+const BACKEND = 'gemini-api';
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 // App Check (Play Integrity). false = режим спостереження: запити без токена приймаємо, але пишемо в журнал.
 // Коли в журналі стабільно «appcheck ok» від справжніх збірок, ставимо true: тоді запити без дійсного токена відхиляються.
@@ -78,7 +81,7 @@ async function recordUsage(field, used, meta) {
 }
 
 exports.improveText = onRequest(
-  { region: REGION, cors: false, maxInstances: 5, timeoutSeconds: 40, memory: '256MiB' },
+  { region: REGION, cors: false, maxInstances: 5, timeoutSeconds: 40, memory: '256MiB', secrets: [GEMINI_API_KEY] },
   async (req, res) => {
     setCors(req, res);
     if (req.method === 'OPTIONS') return res.status(204).send('');
@@ -117,28 +120,25 @@ exports.improveText = onRequest(
       const denied = await consume(uid, req);
       if (denied) return res.status(429).json({ error: denied });
 
-      const project = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT;
       const { text, field, lang, job, company, gender } = input.value;
       const contents = field === 'letter' ? buildLetterContents(text, job, company) : text;
       const maxOutputTokens = field === 'letter' ? 1200 : 700;
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY.value() });
       let out;
-      let used = { location: '', model: '' };
-      outer: for (const location of AI_LOCATIONS) {
-        const ai = new GoogleGenAI({ vertexai: true, project, location });
-        for (const model of MODELS) {
-          try {
-            out = await ai.models.generateContent({
-              model,
-              contents,
-              config: { systemInstruction: buildSystemPrompt(field, lang, gender), maxOutputTokens, temperature: 0.4 },
-            });
-            used = { location, model };
-            console.log('ai ok:', location, model);
-            break outer;
-          } catch (e) {
-            if (e?.status !== 404) throw e;
-            console.warn('model unavailable:', location, model);
-          }
+      let used = { location: BACKEND, model: '' };
+      for (const model of MODELS) {
+        try {
+          out = await ai.models.generateContent({
+            model,
+            contents,
+            config: { systemInstruction: buildSystemPrompt(field, lang, gender), maxOutputTokens, temperature: 0.4 },
+          });
+          used = { location: BACKEND, model };
+          console.log('ai ok:', model);
+          break;
+        } catch (e) {
+          if (e?.status !== 404) throw e;
+          console.warn('model unavailable:', model);
         }
       }
       if (!out) throw new Error('no model available');
@@ -148,6 +148,11 @@ exports.improveText = onRequest(
       return res.json({ text: result, limits: LIMITS.perUser });
     } catch (e) {
       // Текст користувача в логи не пишемо, лише тип помилки.
+      // 402 = передплачений баланс Gemini API закінчився, 429 = перевищено квоту: користувачеві показуємо «сервіс зайнятий».
+      if (e?.status === 402 || e?.status === 429) {
+        console.error('ai balance or quota exhausted:', e.status);
+        return res.status(503).json({ error: 'busy' });
+      }
       console.error('improveText failed:', e?.status || e?.code || e?.name || 'error', String(e?.message || '').slice(0, 300));
       return res.status(502).json({ error: 'upstream' });
     }
