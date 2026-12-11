@@ -13,6 +13,8 @@ import { moveItem, newEducation, newExperience, newLanguage, removeItem, sortExp
 import { useStore } from '../store/StoreProvider';
 import { Icon } from './Icon';
 import { PhraseButton } from './PhrasePicker';
+import { AiButton } from './AiAssist';
+import { CoverLetterBlock } from './CoverLetter';
 import { Area, Check, Field, ItemTools, SelectField } from './ui';
 
 export interface TabProps {
@@ -468,6 +470,17 @@ export function ContentTab({ cv, update, open, onOpen }: TabProps & { open: Sect
               })
             }
           />
+          <AiButton
+            cv={cv}
+            field="summary"
+            idPrefix="f_summary"
+            value={d.summary}
+            onChange={(v) =>
+              update((x) => {
+                x.data.summary = v;
+              })
+            }
+          />
         </div>
         <Area
           id="f_summary"
@@ -546,6 +559,7 @@ export function ContentTab({ cv, update, open, onOpen }: TabProps & { open: Sect
             <Check id={`exp_${e.id}_current`} label={t('f_current')} checked={e.current} onChange={(v) => patchExp(e.id, { current: v })} />
             <div className="sh">
               <PhraseButton cv={cv} section="experience" idPrefix={`exp_${e.id}`} value={e.bullets} onChange={(v) => patchExp(e.id, { bullets: v })} />
+              <AiButton cv={cv} field="bullets" idPrefix={`exp_${e.id}`} value={e.bullets} onChange={(v) => patchExp(e.id, { bullets: v })} />
             </div>
             <Area
               id={`exp_${e.id}_bullets`}
@@ -794,6 +808,8 @@ export function ContentTab({ cv, update, open, onOpen }: TabProps & { open: Sect
         )}
         <p className="hint">{t('rodo_note')}</p>
       </Section>
+
+      <CoverLetterBlock cv={cv} />
     </div>
   );
 }

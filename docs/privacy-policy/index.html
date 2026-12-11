@@ -35,7 +35,7 @@ a { color:var(--brand); }
 <p>Adres e-mail do kontaktu w sprawach prywatności: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. Najważniejsze w skrócie</h2>
-<p>Aplikacja nie wymaga zakładania konta i nie przesyła treści Twojego CV na nasze serwery. Nie korzystamy z własnego systemu analitycznego.</p>
+<p>Aplikacja nie wymaga zakładania konta i nie przesyła treści Twojego CV na nasze serwery (z wyjątkiem opcjonalnych funkcji AI, które opisujemy w sekcji 6). Nie korzystamy z własnego systemu analitycznego.</p>
 <p>Dane Twojego CV są przetwarzane i przechowywane lokalnie na Twoim urządzeniu.</p>
 <p>Niektóre wersje Aplikacji mogą korzystać z usług podmiotów trzecich do wyświetlania reklam, zarządzania zgodami użytkowników i realizacji zakupów, jak opisano poniżej. Dostępność tych usług może zależeć od wersji Aplikacji i kraju.</p>
 
@@ -52,7 +52,7 @@ a { color:var(--brand); }
 <li>Kwalifikacje i umiejętności zawodowe.</li>
 </ul>
 <p>Aplikacja przetwarza te informacje lokalnie w celu tworzenia, edytowania, podglądu i eksportu Twojego CV.</p>
-<p>Nie otrzymujemy treści Twojego CV i nie mamy do niej zdalnego dostępu.</p>
+<p>Nie otrzymujemy treści Twojego CV i nie mamy do niej zdalnego dostępu. Wyjątkiem są fragmenty, które sam wysyłasz do opcjonalnych funkcji AI (sekcja 6).</p>
 <p>Możesz usunąć lokalnie zapisane CV bezpośrednio w Aplikacji albo usunąć lokalne dane Aplikacji w ustawieniach swojego urządzenia.</p>
 <p>Pliki PDF i kopie zapasowe są tworzone na Twoje żądanie. W zależności od urządzenia i wersji Androida mogą być zapisywane w folderze „Pobrane” lub eksportowane przez systemowe menu „Udostępnij”.</p>
 <p>Wyeksportowane pliki mogą pozostać na Twoim urządzeniu nawet po usunięciu CV lub samej Aplikacji. Sam odpowiadasz za usunięcie tych plików, gdy nie są już potrzebne.</p>
@@ -93,7 +93,21 @@ a { color:var(--brand); }
 <p>Możliwość przywrócenia zakupu zależy od zastosowanego mechanizmu zakupów i funkcji Google Play.</p>
 <p>Więcej informacji o przetwarzaniu danych płatniczych przez Google znajdziesz w polityce prywatności Google.</p>
 
-<h2>6. Kontakt z nami</h2>
+<h2>6. Funkcje AI (opcjonalne)</h2>
+<p>Aplikacja może oferować opcjonalne funkcje AI: „Popraw z AI” (poprawa wybranego fragmentu tekstu) oraz „Napisz list motywacyjny”. Działają one tylko po Twoim kliknięciu, a przed pierwszym użyciem każdej z nich prosimy o Twoją zgodę. Bez zgody nic nie jest wysyłane. Pozostałe funkcje Aplikacji działają bez AI.</p>
+<p>Jakie dane są wysyłane:</p>
+<ul>
+<li>Przy „Popraw z AI”: tylko tekst pola, które wybierasz (np. podsumowanie lub opis obowiązków), oraz język dokumentu.</li>
+<li>Przy liście motywacyjnym: skrót treści CV (stanowisko, podsumowanie, doświadczenie, wykształcenie, umiejętności, języki), opcjonalnie wklejone przez Ciebie ogłoszenie o pracy i nazwa firmy oraz wybrana forma gramatyczna. Imię i nazwisko, telefon, e-mail, adres, miasto, linki i zdjęcie NIE są wysyłane. Podpis pod listem dodaje Aplikacja na Twoim urządzeniu.</li>
+</ul>
+<p>Wysyłamy wyłącznie to, co sam wpisałeś lub wkleiłeś. Jeśli w tekście znajdą się dane osobowe (Twoje lub osób trzecich), zostaną wysłane razem z nim. Prosimy nie wpisywać danych szczególnych kategorii (np. o zdrowiu, wyznaniu lub poglądach).</p>
+<p>Jak przetwarzamy te dane: tekst jest przesyłany szyfrowanym połączeniem do funkcji w chmurze (Google Firebase / Google Cloud, region w Unii Europejskiej), która przekazuje go do modelu AI Google (Vertex AI) przetwarzającego dane w UE. Google działa jako nasz podmiot przetwarzający na podstawie warunków przetwarzania danych Google Cloud i zgodnie z nimi nie wykorzystuje tych danych do trenowania modeli. My nie zapisujemy wysłanych tekstów ani wygenerowanych odpowiedzi, nie umieszczamy ich w logach, a wynik jest wyświetlany tylko w Aplikacji. Nie podejmujemy decyzji w sposób zautomatyzowany.</p>
+<p>Dane techniczne: aby chronić usługę przed nadużyciami i nadmiernymi kosztami, Aplikacja loguje się anonimowo do Firebase Authentication (losowy identyfikator, bez e-maila i hasła). Serwer zlicza dzienną liczbę zapytań dla tego identyfikatora oraz dla skrótu (hasha) adresu IP z codziennie zmienianą solą; sam adres IP nie jest zapisywany w naszej bazie. Liczniki są przechowywane krótko, wyłącznie na potrzeby limitów. Standardowe dzienniki infrastruktury Google Cloud mogą przez ograniczony czas zawierać dane techniczne zapytania, w tym adres IP.</p>
+<p>Podstawa prawna: Twoja zgoda (art. 6 ust. 1 lit. a RODO), udzielana przed pierwszym użyciem danej funkcji. Możesz ją wycofać w dowolnym momencie, przestając korzystać z funkcji lub usuwając dane Aplikacji (zgodę zapamiętujemy wyłącznie lokalnie na Twoim urządzeniu). Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania dokonanego przed jej wycofaniem.</p>
+<p>Odpowiedzi AI mogą być nieścisłe lub zawierać błędy. Zawsze sprawdź treść przed użyciem: odpowiadasz za dokument, który wysyłasz pracodawcy. Zły wynik możesz zgłosić e-mailem z poziomu Aplikacji.</p>
+<p>Funkcje AI mogą być niedostępne w niektórych wersjach Aplikacji i krajach, a ich dzienne limity mogą się zmieniać.</p>
+
+<h2>7. Kontakt z nami</h2>
 <p>Jeśli kontaktujesz się z nami e-mailem, przetwarzamy Twój adres e-mail i przekazane przez Ciebie informacje w celu:</p>
 <ul>
 <li>Udzielenia odpowiedzi na Twoje zapytanie.</li>
@@ -104,12 +118,13 @@ a { color:var(--brand); }
 <p>Korespondencję przechowujemy przez czas niezbędny do rozwiązania sprawy, a w odpowiednich przypadkach — do wypełnienia obowiązków prawnych oraz ustalenia, dochodzenia lub obrony roszczeń.</p>
 <p>Kontaktując się z pomocą techniczną, prosimy nie przesyłać zbędnych danych osobowych ani informacji szczególnie wrażliwych.</p>
 
-<h2>7. Odbiorcy danych i międzynarodowe przekazywanie danych</h2>
+<h2>8. Odbiorcy danych i międzynarodowe przekazywanie danych</h2>
 <p>W zależności od wersji Aplikacji i włączonych funkcji mogą być wykorzystywane następujące usługi podmiotów trzecich:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) i Google Cloud Vertex AI — wyłącznie przy korzystaniu z funkcji AI.</li>
 </ul>
 <p>Usługi te mogą przetwarzać informacje zgodnie z własnymi politykami prywatności i wymogami obowiązującego prawa.</p>
 <p>Dostawca naszych usług poczty e-mail może przetwarzać informacje niezbędne do dostarczania i przechowywania korespondencji z pomocą techniczną.</p>
@@ -118,7 +133,7 @@ a { color:var(--brand); }
 <p>W odpowiednich przypadkach międzynarodowe przekazywanie danych powinno odbywać się z zastosowaniem zabezpieczeń przewidzianych w przepisach o ochronie danych osobowych.</p>
 <p>Więcej informacji o międzynarodowym przekazywaniu danych przez Google znajdziesz pod adresem: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. Twoje prawa</h2>
+<h2>9. Twoje prawa</h2>
 <p>Zgodnie z obowiązującymi przepisami o ochronie danych osobowych i w zależności od okoliczności przetwarzania możesz mieć prawo do:</p>
 <ul>
 <li>Dostępu do swoich danych osobowych.</li>
@@ -134,11 +149,11 @@ a { color:var(--brand); }
 <p>Treść CV przechowywaną lokalnie w Aplikacji możesz kontrolować bezpośrednio na swoim urządzeniu.</p>
 <p>W odniesieniu do danych osobowych przetwarzanych samodzielnie przez Google możesz również korzystać z dostępnych narzędzi do zarządzania prywatnością i mechanizmów składania odpowiednich wniosków do Google.</p>
 
-<h2>9. Dzieci</h2>
+<h2>10. Dzieci</h2>
 <p>Aplikacja jest przeznaczona dla osób pełnoletnich w wieku od 18 lat i nie jest skierowana do dzieci.</p>
 <p>Nie zbieramy świadomie danych osobowych bezpośrednio od dzieci.</p>
 
-<h2>10. Zmiany polityki prywatności</h2>
+<h2>11. Zmiany polityki prywatności</h2>
 <p>Możemy aktualizować niniejszą Politykę prywatności, aby odzwierciedlić zmiany w Aplikacji, usługach podmiotów trzecich lub wymogach obowiązującego prawa.</p>
 <p>Aktualna wersja Polityki prywatności będzie dostępna na tej stronie, a data ostatniej aktualizacji będzie podawana na górze dokumentu.</p>
 <p>Jeżeli wymagają tego przepisy, informacje o istotnych zmianach będą przekazywane w odpowiedni dodatkowy sposób.</p>
@@ -153,7 +168,7 @@ a { color:var(--brand); }
 <p>Контактна електронна адреса з питань конфіденційності: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. Коротко про головне</h2>
-<p>Застосунок не потребує створення облікового запису та не передає вміст вашого резюме на наші сервери. Ми не використовуємо власну систему аналітики.</p>
+<p>Застосунок не потребує створення облікового запису та не передає вміст вашого резюме на наші сервери (за винятком необов'язкових функцій ШІ, які описані в розділі 6). Ми не використовуємо власну систему аналітики.</p>
 <p>Дані вашого резюме обробляються та зберігаються локально на вашому пристрої.</p>
 <p>Окремі версії Застосунку можуть використовувати сторонні сервіси для показу реклами, управління згодою користувачів та здійснення покупок, як описано нижче. Доступність цих сервісів може залежати від версії Застосунку та країни.</p>
 
@@ -170,7 +185,7 @@ a { color:var(--brand); }
 <li>Кваліфікації та професійні навички.</li>
 </ul>
 <p>Застосунок обробляє цю інформацію локально для створення, редагування, попереднього перегляду та експорту вашого резюме.</p>
-<p>Ми не отримуємо вміст вашого резюме та не маємо віддаленого доступу до нього.</p>
+<p>Ми не отримуємо вміст вашого резюме та не маємо віддаленого доступу до нього. Виняток — фрагменти, які ви самі надсилаєте до необов'язкових функцій ШІ (розділ 6).</p>
 <p>Ви можете видалити локально збережені резюме безпосередньо в Застосунку або видалити локальні дані Застосунку через налаштування свого пристрою.</p>
 <p>PDF-файли та резервні копії створюються за вашим запитом. Залежно від пристрою та версії Android вони можуть зберігатися в папці «Завантаження» або експортуватися через системне меню «Поділитися».</p>
 <p>Експортовані файли можуть залишатися на вашому пристрої навіть після видалення резюме або самого Застосунку. Ви самостійно відповідаєте за видалення цих файлів, коли вони більше не потрібні.</p>
@@ -211,7 +226,21 @@ a { color:var(--brand); }
 <p>Можливість відновлення покупки залежить від реалізованого механізму покупок та функціональності Google Play.</p>
 <p>Додаткова інформація про обробку платіжних даних компанією Google доступна в політиці конфіденційності Google.</p>
 
-<h2>6. Зв'язок із нами</h2>
+<h2>6. Функції ШІ (необов'язкові)</h2>
+<p>Застосунок може пропонувати необов'язкові функції ШІ: «Покращити з ШІ» (покращення вибраного фрагмента тексту) та «Написати супровідний лист». Вони працюють лише після вашого натискання, а перед першим використанням кожної з них ми просимо вашої згоди. Без згоди нічого не надсилається. Решта функцій Застосунку працює без ШІ.</p>
+<p>Які дані надсилаються:</p>
+<ul>
+<li>Під час «Покращити з ШІ»: лише текст поля, яке ви обираєте (наприклад, підсумок або опис обов'язків), та мова документа.</li>
+<li>Під час супровідного листа: скорочений зміст резюме (посада, підсумок, досвід, освіта, навички, мови), за бажанням вставлене вами оголошення про вакансію та назва компанії, а також обрана граматична форма. Ім'я та прізвище, телефон, e-mail, адреса, місто, посилання й фото НЕ надсилаються. Підпис під листом додає Застосунок на вашому пристрої.</li>
+</ul>
+<p>Ми надсилаємо лише те, що ви самі ввели або вставили. Якщо в тексті є персональні дані (ваші чи третіх осіб), вони будуть надіслані разом із ним. Просимо не вводити дані особливих категорій (наприклад, про здоров'я, віросповідання чи погляди).</p>
+<p>Як ми обробляємо ці дані: текст передається зашифрованим з'єднанням до хмарної функції (Google Firebase / Google Cloud, регіон у Європейському Союзі), яка передає його до моделі ШІ Google (Vertex AI), що обробляє дані в ЄС. Google діє як наш обробник даних на підставі умов обробки даних Google Cloud і відповідно до них не використовує ці дані для навчання моделей. Ми не зберігаємо надіслані тексти та згенеровані відповіді, не записуємо їх у журнали, а результат показується лише в Застосунку. Ми не ухвалюємо автоматизованих рішень.</p>
+<p>Технічні дані: щоб захистити сервіс від зловживань і надмірних витрат, Застосунок анонімно входить у Firebase Authentication (випадковий ідентифікатор, без e-mail і пароля). Сервер рахує добову кількість запитів для цього ідентифікатора та для хеша IP-адреси з щодня змінюваною «сіллю»; сама IP-адреса в нашій базі не зберігається. Лічильники зберігаються недовго й лише для обмежень. Стандартні журнали інфраструктури Google Cloud можуть протягом обмеженого часу містити технічні дані запиту, зокрема IP-адресу.</p>
+<p>Правова підстава: ваша згода (ст. 6(1)(a) GDPR), яку ви надаєте перед першим використанням відповідної функції. Ви можете відкликати її будь-коли, припинивши користуватися функцією або видаливши дані Застосунку (згоду ми запам'ятовуємо лише локально на вашому пристрої). Відкликання згоди не впливає на законність обробки до її відкликання.</p>
+<p>Відповіді ШІ можуть бути неточними або містити помилки. Завжди перевіряйте текст перед використанням: ви відповідаєте за документ, який надсилаєте роботодавцю. Про поганий результат можна повідомити e-mail-листом із Застосунку.</p>
+<p>Функції ШІ можуть бути недоступні в деяких версіях Застосунку та країнах, а їхні добові ліміти можуть змінюватися.</p>
+
+<h2>7. Зв'язок із нами</h2>
 <p>Якщо ви звертаєтеся до нас електронною поштою, ми обробляємо вашу електронну адресу та надану вами інформацію для:</p>
 <ul>
 <li>Надання відповіді на ваше звернення.</li>
@@ -222,12 +251,13 @@ a { color:var(--brand); }
 <p>Ми зберігаємо листування протягом часу, необхідного для вирішення питання, а у відповідних випадках — для виконання юридичних зобов'язань, встановлення, здійснення або захисту правових вимог.</p>
 <p>Під час звернення до служби підтримки просимо не надсилати зайву персональну або чутливу інформацію.</p>
 
-<h2>7. Одержувачі даних та міжнародна передача</h2>
+<h2>8. Одержувачі даних та міжнародна передача</h2>
 <p>Залежно від версії Застосунку та активованих функцій можуть використовуватися такі сторонні сервіси:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) та Google Cloud Vertex AI — лише під час користування функціями ШІ.</li>
 </ul>
 <p>Ці сервіси можуть обробляти інформацію відповідно до власних політик конфіденційності та вимог чинного законодавства.</p>
 <p>Постачальник наших послуг електронної пошти може обробляти інформацію, необхідну для доставки та зберігання листування зі службою підтримки.</p>
@@ -236,7 +266,7 @@ a { color:var(--brand); }
 <p>У відповідних випадках міжнародна передача даних повинна здійснюватися із застосуванням гарантій захисту, передбачених законодавством про захист персональних даних.</p>
 <p>Додаткова інформація про міжнародну передачу даних компанією Google доступна за адресою: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. Ваші права</h2>
+<h2>9. Ваші права</h2>
 <p>Відповідно до чинного законодавства про захист персональних даних та залежно від обставин їх обробки ви можете мати право:</p>
 <ul>
 <li>Отримувати доступ до своїх персональних даних.</li>
@@ -252,11 +282,11 @@ a { color:var(--brand); }
 <p>Вміст резюме, який локально зберігається у Застосунку, можна контролювати безпосередньо на власному пристрої.</p>
 <p>Щодо персональних даних, які самостійно обробляються компанією Google, ви також можете використовувати доступні засоби управління конфіденційністю та механізми подання відповідних запитів Google.</p>
 
-<h2>9. Діти</h2>
+<h2>10. Діти</h2>
 <p>Застосунок призначений для повнолітніх осіб віком від 18 років і не орієнтований на дітей.</p>
 <p>Ми свідомо не збираємо персональну інформацію безпосередньо від дітей.</p>
 
-<h2>10. Зміни до політики конфіденційності</h2>
+<h2>11. Зміни до політики конфіденційності</h2>
 <p>Ми можемо оновлювати цю Політику конфіденційності, щоб відобразити зміни у Застосунку, сторонніх сервісах або вимогах чинного законодавства.</p>
 <p>Актуальна версія Політики конфіденційності буде доступною на цій сторінці, а дата останнього оновлення зазначатиметься у верхній частині документа.</p>
 <p>Якщо цього вимагає законодавство, інформація про суттєві зміни буде повідомлятися відповідними додатковими способами.</p>
@@ -271,7 +301,7 @@ a { color:var(--brand); }
 <p>Privacy contact email: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. Key points</h2>
-<p>The App does not require you to create an account and does not send the content of your CV to our servers. We do not use our own analytics system.</p>
+<p>The App does not require you to create an account and does not send the content of your CV to our servers (except for the optional AI features described in section 6). We do not use our own analytics system.</p>
 <p>Your CV data is processed and stored locally on your device.</p>
 <p>Some versions of the App may use third-party services to show ads, manage user consent and process purchases, as described below. The availability of these services may depend on the App version and country.</p>
 
@@ -288,7 +318,7 @@ a { color:var(--brand); }
 <li>Qualifications and professional skills.</li>
 </ul>
 <p>The App processes this information locally to create, edit, preview and export your CV.</p>
-<p>We do not receive the content of your CV and have no remote access to it.</p>
+<p>We do not receive the content of your CV and have no remote access to it. The exception is the pieces of text you yourself send to the optional AI features (section 6).</p>
 <p>You can delete locally saved CVs directly in the App or delete the App's local data in your device settings.</p>
 <p>PDF files and backups are created at your request. Depending on the device and Android version, they may be saved to the Downloads folder or exported via the system "Share" menu.</p>
 <p>Exported files may remain on your device even after you delete a CV or the App itself. You are responsible for deleting these files when you no longer need them.</p>
@@ -329,7 +359,21 @@ a { color:var(--brand); }
 <p>Whether a purchase can be restored depends on the purchase mechanism implemented and on Google Play functionality.</p>
 <p>More information about how Google processes payment data is available in Google's privacy policy.</p>
 
-<h2>6. Contacting us</h2>
+<h2>6. AI features (optional)</h2>
+<p>The App may offer optional AI features: “Improve with AI” (improving a piece of text you choose) and “Write a cover letter”. They work only when you tap them, and before first use of each one we ask for your consent. Nothing is sent without your consent. The rest of the App works without AI.</p>
+<p>What data is sent:</p>
+<ul>
+<li>With “Improve with AI”: only the text of the field you choose (for example the summary or the description of duties) and the document language.</li>
+<li>With the cover letter: a short digest of your CV (job title, summary, experience, education, skills, languages), optionally a job posting and a company name that you paste, and the grammatical form you choose. Your name, phone, email, address, city, links and photo are NOT sent. The signature under the letter is added by the App on your device.</li>
+</ul>
+<p>We send only what you typed or pasted yourself. If the text contains personal data (yours or of third parties), it will be sent with it. Please do not enter special categories of data (for example about health, religion or opinions).</p>
+<p>How we process this data: the text is sent over an encrypted connection to a cloud function (Google Firebase / Google Cloud, region in the European Union), which passes it to a Google AI model (Vertex AI) that processes data in the EU. Google acts as our processor under the Google Cloud data processing terms and, under those terms, does not use this data to train models. We do not store the texts you send or the answers generated, we do not write them to logs, and the result is shown only in the App. We do not make automated decisions.</p>
+<p>Technical data: to protect the service against abuse and excessive costs, the App signs in anonymously to Firebase Authentication (a random identifier, no email or password). The server counts the daily number of requests for that identifier and for a hash of the IP address with a salt that changes every day; the IP address itself is not stored in our database. The counters are kept only briefly and only for the limits. Standard Google Cloud infrastructure logs may contain technical request data, including the IP address, for a limited time.</p>
+<p>Legal basis: your consent (Article 6(1)(a) GDPR), given before first use of each feature. You can withdraw it at any time by no longer using the feature or by deleting the App's data (we remember your consent only locally on your device). Withdrawing consent does not affect the lawfulness of processing before withdrawal.</p>
+<p>AI answers can be inaccurate or contain mistakes. Always check the text before you use it: you are responsible for the document you send to an employer. You can report a bad result by email from the App.</p>
+<p>The AI features may be unavailable in some versions of the App and countries, and their daily limits may change.</p>
+
+<h2>7. Contacting us</h2>
 <p>If you contact us by email, we process your email address and the information you provide in order to:</p>
 <ul>
 <li>Reply to your enquiry.</li>
@@ -340,12 +384,13 @@ a { color:var(--brand); }
 <p>We keep correspondence for as long as necessary to resolve the matter and, where applicable, to comply with legal obligations and to establish, exercise or defend legal claims.</p>
 <p>When contacting support, please do not send unnecessary personal or sensitive information.</p>
 
-<h2>7. Recipients and international transfers</h2>
+<h2>8. Recipients and international transfers</h2>
 <p>Depending on the App version and the features enabled, the following third-party services may be used:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) and Google Cloud Vertex AI — only when you use the AI features.</li>
 </ul>
 <p>These services may process information in accordance with their own privacy policies and applicable law.</p>
 <p>Our email service provider may process the information needed to deliver and store support correspondence.</p>
@@ -354,7 +399,7 @@ a { color:var(--brand); }
 <p>Where applicable, international data transfers should take place with the safeguards required by data protection law.</p>
 <p>More information about Google's international data transfers is available at: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. Your rights</h2>
+<h2>9. Your rights</h2>
 <p>Under applicable data protection law and depending on the circumstances of the processing, you may have the right to:</p>
 <ul>
 <li>Access your personal data.</li>
@@ -370,11 +415,11 @@ a { color:var(--brand); }
 <p>You can control the CV content stored locally in the App directly on your own device.</p>
 <p>For personal data that Google processes independently, you can also use the available privacy controls and Google's mechanisms for submitting relevant requests.</p>
 
-<h2>9. Children</h2>
+<h2>10. Children</h2>
 <p>The App is intended for adults aged 18 and over and is not directed at children.</p>
 <p>We do not knowingly collect personal information directly from children.</p>
 
-<h2>10. Changes to this Privacy Policy</h2>
+<h2>11. Changes to this Privacy Policy</h2>
 <p>We may update this Privacy Policy to reflect changes in the App, third-party services or applicable legal requirements.</p>
 <p>The current version of the Privacy Policy will be available on this page, and the date of the last update will be shown at the top of the document.</p>
 <p>Where required by law, material changes will be communicated by appropriate additional means.</p>
@@ -389,7 +434,7 @@ a { color:var(--brand); }
 <p>Correo electrónico de contacto para cuestiones de privacidad: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. Lo esencial en resumen</h2>
-<p>La Aplicación no requiere crear una cuenta y no envía el contenido de tu CV a nuestros servidores. No utilizamos un sistema de analítica propio.</p>
+<p>La Aplicación no requiere crear una cuenta y no envía el contenido de tu CV a nuestros servidores (salvo las funciones de IA opcionales descritas en la sección 6). No utilizamos un sistema de analítica propio.</p>
 <p>Los datos de tu CV se tratan y se guardan localmente en tu dispositivo.</p>
 <p>Algunas versiones de la Aplicación pueden utilizar servicios de terceros para mostrar anuncios, gestionar el consentimiento de los usuarios y realizar compras, como se describe a continuación. La disponibilidad de estos servicios puede depender de la versión de la Aplicación y del país.</p>
 
@@ -406,7 +451,7 @@ a { color:var(--brand); }
 <li>Cualificaciones y competencias profesionales.</li>
 </ul>
 <p>La Aplicación trata esta información localmente para crear, editar, previsualizar y exportar tu CV.</p>
-<p>No recibimos el contenido de tu CV ni tenemos acceso remoto a él.</p>
+<p>No recibimos el contenido de tu CV ni tenemos acceso remoto a él. La excepción son los fragmentos de texto que tú mismo envías a las funciones de IA opcionales (sección 6).</p>
 <p>Puedes eliminar los CV guardados localmente directamente en la Aplicación o eliminar los datos locales de la Aplicación desde los ajustes de tu dispositivo.</p>
 <p>Los archivos PDF y las copias de seguridad se crean a petición tuya. Según el dispositivo y la versión de Android, pueden guardarse en la carpeta «Descargas» o exportarse mediante el menú del sistema «Compartir».</p>
 <p>Los archivos exportados pueden permanecer en tu dispositivo incluso después de eliminar el CV o la propia Aplicación. Eres responsable de eliminar estos archivos cuando ya no los necesites.</p>
@@ -447,7 +492,21 @@ a { color:var(--brand); }
 <p>La posibilidad de restaurar una compra depende del mecanismo de compra implementado y de las funciones de Google Play.</p>
 <p>Encontrarás más información sobre el tratamiento de los datos de pago por parte de Google en la política de privacidad de Google.</p>
 
-<h2>6. Contacto</h2>
+<h2>6. Funciones de IA (opcionales)</h2>
+<p>La Aplicación puede ofrecer funciones de IA opcionales: «Mejorar con IA» (mejorar un fragmento de texto que eliges) y «Escribir carta de presentación». Solo funcionan cuando las pulsas y, antes del primer uso de cada una, te pedimos tu consentimiento. Sin consentimiento no se envía nada. El resto de la Aplicación funciona sin IA.</p>
+<p>Qué datos se envían:</p>
+<ul>
+<li>Con «Mejorar con IA»: solo el texto del campo que eliges (por ejemplo, el resumen o la descripción de funciones) y el idioma del documento.</li>
+<li>Con la carta de presentación: un resumen del contenido de tu CV (puesto, resumen, experiencia, formación, habilidades, idiomas), opcionalmente una oferta de empleo y un nombre de empresa que pegues, y la forma gramatical que elijas. Tu nombre, teléfono, correo, dirección, ciudad, enlaces y foto NO se envían. La firma de la carta la añade la Aplicación en tu dispositivo.</li>
+</ul>
+<p>Enviamos únicamente lo que tú has escrito o pegado. Si el texto contiene datos personales (tuyos o de terceros), se enviarán con él. Te pedimos que no introduzcas categorías especiales de datos (por ejemplo, sobre salud, religión u opiniones).</p>
+<p>Cómo tratamos estos datos: el texto se envía mediante una conexión cifrada a una función en la nube (Google Firebase / Google Cloud, región en la Unión Europea), que lo pasa a un modelo de IA de Google (Vertex AI) que trata los datos en la UE. Google actúa como nuestro encargado del tratamiento conforme a las condiciones de tratamiento de datos de Google Cloud y, según ellas, no utiliza estos datos para entrenar modelos. Nosotros no guardamos los textos enviados ni las respuestas generadas, no los registramos en logs, y el resultado solo se muestra en la Aplicación. No tomamos decisiones automatizadas.</p>
+<p>Datos técnicos: para proteger el servicio frente a abusos y costes excesivos, la Aplicación inicia sesión de forma anónima en Firebase Authentication (un identificador aleatorio, sin correo ni contraseña). El servidor cuenta el número diario de solicitudes de ese identificador y de un hash de la dirección IP con una sal que cambia cada día; la propia dirección IP no se guarda en nuestra base de datos. Los contadores se conservan poco tiempo y solo para los límites. Los registros estándar de la infraestructura de Google Cloud pueden contener durante un tiempo limitado datos técnicos de la solicitud, incluida la dirección IP.</p>
+<p>Base jurídica: tu consentimiento (art. 6.1.a RGPD), que das antes del primer uso de cada función. Puedes retirarlo en cualquier momento dejando de usar la función o eliminando los datos de la Aplicación (recordamos tu consentimiento solo localmente en tu dispositivo). La retirada del consentimiento no afecta a la licitud del tratamiento anterior a ella.</p>
+<p>Las respuestas de la IA pueden ser inexactas o contener errores. Revisa siempre el texto antes de usarlo: eres responsable del documento que envías a un empleador. Puedes informar de un mal resultado por correo electrónico desde la Aplicación.</p>
+<p>Las funciones de IA pueden no estar disponibles en algunas versiones de la Aplicación y países, y sus límites diarios pueden cambiar.</p>
+
+<h2>7. Contacto</h2>
 <p>Si nos escribes por correo electrónico, tratamos tu dirección de correo y la información que nos facilites para:</p>
 <ul>
 <li>Responder a tu consulta.</li>
@@ -458,12 +517,13 @@ a { color:var(--brand); }
 <p>Conservamos la correspondencia durante el tiempo necesario para resolver la cuestión y, cuando proceda, para cumplir obligaciones legales y para formular, ejercer o defender reclamaciones.</p>
 <p>Al contactar con el servicio de asistencia, te pedimos que no envíes información personal o sensible innecesaria.</p>
 
-<h2>7. Destinatarios de los datos y transferencias internacionales</h2>
+<h2>8. Destinatarios de los datos y transferencias internacionales</h2>
 <p>Según la versión de la Aplicación y las funciones activadas, pueden utilizarse los siguientes servicios de terceros:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) y Google Cloud Vertex AI — solo cuando usas las funciones de IA.</li>
 </ul>
 <p>Estos servicios pueden tratar información conforme a sus propias políticas de privacidad y a los requisitos de la legislación aplicable.</p>
 <p>Nuestro proveedor de servicios de correo electrónico puede tratar la información necesaria para entregar y conservar la correspondencia con el servicio de asistencia.</p>
@@ -472,7 +532,7 @@ a { color:var(--brand); }
 <p>Cuando proceda, las transferencias internacionales de datos deben realizarse con las garantías previstas en la legislación de protección de datos personales.</p>
 <p>Puedes consultar más información sobre las transferencias internacionales de datos de Google en: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. Tus derechos</h2>
+<h2>9. Tus derechos</h2>
 <p>De acuerdo con la legislación aplicable en materia de protección de datos personales y según las circunstancias del tratamiento, puedes tener derecho a:</p>
 <ul>
 <li>Acceder a tus datos personales.</li>
@@ -488,11 +548,11 @@ a { color:var(--brand); }
 <p>Puedes controlar el contenido del CV guardado localmente en la Aplicación directamente en tu propio dispositivo.</p>
 <p>En cuanto a los datos personales que Google trata por su cuenta, también puedes utilizar las herramientas de privacidad disponibles y los mecanismos de Google para presentar las solicitudes correspondientes.</p>
 
-<h2>9. Menores</h2>
+<h2>10. Menores</h2>
 <p>La Aplicación está destinada a personas mayores de edad, a partir de 18 años, y no está dirigida a menores.</p>
 <p>No recopilamos conscientemente información personal directamente de menores.</p>
 
-<h2>10. Cambios en la política de privacidad</h2>
+<h2>11. Cambios en la política de privacidad</h2>
 <p>Podemos actualizar esta Política de privacidad para reflejar cambios en la Aplicación, en los servicios de terceros o en los requisitos de la legislación aplicable.</p>
 <p>La versión vigente de la Política de privacidad estará disponible en esta página, y la fecha de la última actualización figurará en la parte superior del documento.</p>
 <p>Si la legislación lo exige, los cambios importantes se comunicarán también por otros medios adecuados.</p>
@@ -507,7 +567,7 @@ a { color:var(--brand); }
 <p>Indirizzo e-mail di contatto per le questioni relative alla privacy: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. In breve</h2>
-<p>L'Applicazione non richiede la creazione di un account e non invia il contenuto del tuo CV ai nostri server. Non utilizziamo un sistema di analisi proprio.</p>
+<p>L'Applicazione non richiede la creazione di un account e non invia il contenuto del tuo CV ai nostri server (salvo le funzioni di IA facoltative descritte nella sezione 6). Non utilizziamo un sistema di analisi proprio.</p>
 <p>I dati del tuo CV sono trattati e conservati localmente sul tuo dispositivo.</p>
 <p>Alcune versioni dell'Applicazione possono utilizzare servizi di terze parti per mostrare annunci, gestire il consenso degli utenti ed effettuare acquisti, come descritto di seguito. La disponibilità di questi servizi può dipendere dalla versione dell'Applicazione e dal paese.</p>
 
@@ -524,7 +584,7 @@ a { color:var(--brand); }
 <li>Qualifiche e competenze professionali.</li>
 </ul>
 <p>L'Applicazione tratta queste informazioni localmente per creare, modificare, visualizzare in anteprima ed esportare il tuo CV.</p>
-<p>Non riceviamo il contenuto del tuo CV e non abbiamo accesso remoto ad esso.</p>
+<p>Non riceviamo il contenuto del tuo CV e non abbiamo accesso remoto ad esso. L'eccezione sono i frammenti di testo che invii tu stesso alle funzioni di IA facoltative (sezione 6).</p>
 <p>Puoi eliminare i CV salvati localmente direttamente nell'Applicazione oppure eliminare i dati locali dell'Applicazione dalle impostazioni del tuo dispositivo.</p>
 <p>I file PDF e le copie di backup vengono creati su tua richiesta. A seconda del dispositivo e della versione di Android, possono essere salvati nella cartella «Download» o esportati tramite il menu di sistema «Condividi».</p>
 <p>I file esportati possono rimanere sul tuo dispositivo anche dopo l'eliminazione del CV o dell'Applicazione stessa. Sei responsabile dell'eliminazione di questi file quando non ti servono più.</p>
@@ -565,7 +625,21 @@ a { color:var(--brand); }
 <p>La possibilità di ripristinare un acquisto dipende dal meccanismo di acquisto implementato e dalle funzionalità di Google Play.</p>
 <p>Ulteriori informazioni sul trattamento dei dati di pagamento da parte di Google sono disponibili nell'informativa sulla privacy di Google.</p>
 
-<h2>6. Contatti</h2>
+<h2>6. Funzioni di IA (facoltative)</h2>
+<p>L'Applicazione può offrire funzioni di IA facoltative: «Migliora con l'IA» (miglioramento di un frammento di testo che scegli) e «Scrivi una lettera di presentazione». Funzionano solo quando le tocchi e, prima del primo utilizzo di ciascuna, ti chiediamo il consenso. Senza consenso non viene inviato nulla. Il resto dell'Applicazione funziona senza IA.</p>
+<p>Quali dati vengono inviati:</p>
+<ul>
+<li>Con «Migliora con l'IA»: solo il testo del campo che scegli (ad esempio la sintesi o la descrizione delle mansioni) e la lingua del documento.</li>
+<li>Con la lettera di presentazione: una sintesi del contenuto del tuo CV (ruolo, sintesi, esperienza, istruzione, competenze, lingue), facoltativamente un annuncio di lavoro e il nome di un'azienda che incolli, e la forma grammaticale scelta. Nome e cognome, telefono, e-mail, indirizzo, città, link e foto NON vengono inviati. La firma sotto la lettera la aggiunge l'Applicazione sul tuo dispositivo.</li>
+</ul>
+<p>Inviamo solo ciò che hai scritto o incollato tu. Se il testo contiene dati personali (tuoi o di terzi), verranno inviati insieme ad esso. Ti chiediamo di non inserire categorie particolari di dati (ad esempio su salute, religione o opinioni).</p>
+<p>Come trattiamo questi dati: il testo viene inviato con una connessione cifrata a una funzione cloud (Google Firebase / Google Cloud, regione nell'Unione europea), che lo passa a un modello di IA di Google (Vertex AI) che tratta i dati nell'UE. Google agisce come nostro responsabile del trattamento in base ai termini di trattamento dei dati di Google Cloud e, secondo tali termini, non utilizza questi dati per addestrare i modelli. Noi non conserviamo i testi inviati né le risposte generate, non li scriviamo nei log, e il risultato viene mostrato solo nell'Applicazione. Non prendiamo decisioni automatizzate.</p>
+<p>Dati tecnici: per proteggere il servizio da abusi e costi eccessivi, l'Applicazione accede in modo anonimo a Firebase Authentication (un identificativo casuale, senza e-mail né password). Il server conta il numero giornaliero di richieste per quell'identificativo e per un hash dell'indirizzo IP con un sale che cambia ogni giorno; l'indirizzo IP in sé non viene salvato nel nostro database. I contatori vengono conservati per poco tempo e solo per i limiti. I log standard dell'infrastruttura Google Cloud possono contenere per un tempo limitato dati tecnici della richiesta, compreso l'indirizzo IP.</p>
+<p>Base giuridica: il tuo consenso (art. 6, par. 1, lett. a GDPR), prestato prima del primo utilizzo di ciascuna funzione. Puoi revocarlo in qualsiasi momento smettendo di usare la funzione o eliminando i dati dell'Applicazione (ricordiamo il consenso solo localmente sul tuo dispositivo). La revoca del consenso non pregiudica la liceità del trattamento precedente.</p>
+<p>Le risposte dell'IA possono essere imprecise o contenere errori. Controlla sempre il testo prima di usarlo: sei responsabile del documento che invii a un datore di lavoro. Puoi segnalare un risultato sbagliato via e-mail dall'Applicazione.</p>
+<p>Le funzioni di IA possono non essere disponibili in alcune versioni dell'Applicazione e paesi, e i loro limiti giornalieri possono cambiare.</p>
+
+<h2>7. Contatti</h2>
 <p>Se ci contatti via e-mail, trattiamo il tuo indirizzo e-mail e le informazioni che fornisci per:</p>
 <ul>
 <li>Rispondere alla tua richiesta.</li>
@@ -576,12 +650,13 @@ a { color:var(--brand); }
 <p>Conserviamo la corrispondenza per il tempo necessario a risolvere la questione e, ove applicabile, per adempiere a obblighi di legge e per accertare, esercitare o difendere un diritto in sede giudiziaria.</p>
 <p>Quando contatti l'assistenza, ti chiediamo di non inviare informazioni personali o sensibili non necessarie.</p>
 
-<h2>7. Destinatari dei dati e trasferimenti internazionali</h2>
+<h2>8. Destinatari dei dati e trasferimenti internazionali</h2>
 <p>A seconda della versione dell'Applicazione e delle funzioni attivate, possono essere utilizzati i seguenti servizi di terze parti:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) e Google Cloud Vertex AI — solo quando usi le funzioni di IA.</li>
 </ul>
 <p>Questi servizi possono trattare informazioni in conformità alle proprie informative sulla privacy e ai requisiti della normativa applicabile.</p>
 <p>Il nostro fornitore di servizi di posta elettronica può trattare le informazioni necessarie per recapitare e conservare la corrispondenza con l'assistenza.</p>
@@ -590,7 +665,7 @@ a { color:var(--brand); }
 <p>Ove applicabile, i trasferimenti internazionali di dati devono avvenire con le garanzie previste dalla normativa sulla protezione dei dati personali.</p>
 <p>Ulteriori informazioni sui trasferimenti internazionali di dati da parte di Google sono disponibili all'indirizzo: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. I tuoi diritti</h2>
+<h2>9. I tuoi diritti</h2>
 <p>In base alla normativa applicabile in materia di protezione dei dati personali e a seconda delle circostanze del trattamento, puoi avere il diritto di:</p>
 <ul>
 <li>Accedere ai tuoi dati personali.</li>
@@ -606,11 +681,11 @@ a { color:var(--brand); }
 <p>Puoi controllare il contenuto del CV salvato localmente nell'Applicazione direttamente sul tuo dispositivo.</p>
 <p>Per i dati personali trattati autonomamente da Google, puoi inoltre utilizzare gli strumenti di gestione della privacy disponibili e i meccanismi di Google per presentare le relative richieste.</p>
 
-<h2>9. Minori</h2>
+<h2>10. Minori</h2>
 <p>L'Applicazione è destinata a persone maggiorenni, a partire dai 18 anni, e non è rivolta ai minori.</p>
 <p>Non raccogliamo consapevolmente informazioni personali direttamente dai minori.</p>
 
-<h2>10. Modifiche all'informativa sulla privacy</h2>
+<h2>11. Modifiche all'informativa sulla privacy</h2>
 <p>Possiamo aggiornare la presente Informativa sulla privacy per riflettere modifiche all'Applicazione, ai servizi di terze parti o ai requisiti della normativa applicabile.</p>
 <p>La versione aggiornata dell'Informativa sulla privacy sarà disponibile su questa pagina e la data dell'ultimo aggiornamento sarà indicata nella parte superiore del documento.</p>
 <p>Se richiesto dalla legge, le modifiche sostanziali saranno comunicate anche con altri mezzi adeguati.</p>
@@ -625,7 +700,7 @@ a { color:var(--brand); }
 <p>Kontakt-E-Mail-Adresse für Datenschutzfragen: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. Das Wichtigste in Kürze</h2>
-<p>Die App erfordert kein Benutzerkonto und überträgt den Inhalt deines Lebenslaufs nicht an unsere Server. Wir verwenden kein eigenes Analysesystem.</p>
+<p>Die App erfordert kein Benutzerkonto und überträgt den Inhalt deines Lebenslaufs nicht an unsere Server (ausgenommen die optionalen KI-Funktionen, die in Abschnitt 6 beschrieben sind). Wir verwenden kein eigenes Analysesystem.</p>
 <p>Die Daten deines Lebenslaufs werden lokal auf deinem Gerät verarbeitet und gespeichert.</p>
 <p>Einzelne Versionen der App können Dienste Dritter zur Anzeige von Werbung, zur Verwaltung von Nutzereinwilligungen und zur Abwicklung von Käufen nutzen, wie unten beschrieben. Die Verfügbarkeit dieser Dienste kann von der App-Version und dem Land abhängen.</p>
 
@@ -642,7 +717,7 @@ a { color:var(--brand); }
 <li>Qualifikationen und berufliche Fähigkeiten.</li>
 </ul>
 <p>Die App verarbeitet diese Informationen lokal, um deinen Lebenslauf zu erstellen, zu bearbeiten, in der Vorschau anzuzeigen und zu exportieren.</p>
-<p>Wir erhalten den Inhalt deines Lebenslaufs nicht und haben keinen Fernzugriff darauf.</p>
+<p>Wir erhalten den Inhalt deines Lebenslaufs nicht und haben keinen Fernzugriff darauf. Ausgenommen sind Textstellen, die du selbst an die optionalen KI-Funktionen sendest (Abschnitt 6).</p>
 <p>Du kannst lokal gespeicherte Lebensläufe direkt in der App löschen oder die lokalen Daten der App in den Einstellungen deines Geräts löschen.</p>
 <p>PDF-Dateien und Sicherungskopien werden auf deinen Wunsch erstellt. Je nach Gerät und Android-Version können sie im Ordner „Downloads“ gespeichert oder über das Systemmenü „Teilen“ exportiert werden.</p>
 <p>Exportierte Dateien können auch nach dem Löschen des Lebenslaufs oder der App selbst auf deinem Gerät verbleiben. Du bist selbst dafür verantwortlich, diese Dateien zu löschen, wenn du sie nicht mehr benötigst.</p>
@@ -683,7 +758,21 @@ a { color:var(--brand); }
 <p>Ob ein Kauf wiederhergestellt werden kann, hängt vom implementierten Kaufmechanismus und von den Funktionen von Google Play ab.</p>
 <p>Weitere Informationen zur Verarbeitung von Zahlungsdaten durch Google findest du in der Datenschutzerklärung von Google.</p>
 
-<h2>6. Kontakt</h2>
+<h2>6. KI-Funktionen (optional)</h2>
+<p>Die App kann optionale KI-Funktionen anbieten: „Mit KI verbessern“ (Verbesserung eines von dir gewählten Textabschnitts) und „Anschreiben schreiben“. Sie funktionieren nur, wenn du sie antippst, und vor der ersten Nutzung jeder Funktion bitten wir um deine Einwilligung. Ohne Einwilligung wird nichts gesendet. Der Rest der App funktioniert ohne KI.</p>
+<p>Welche Daten gesendet werden:</p>
+<ul>
+<li>Bei „Mit KI verbessern“: nur der Text des von dir gewählten Feldes (z. B. Profil oder Beschreibung der Aufgaben) und die Dokumentensprache.</li>
+<li>Beim Anschreiben: eine Kurzfassung deines Lebenslaufs (Position, Profil, Berufserfahrung, Ausbildung, Kenntnisse, Sprachen), optional eine von dir eingefügte Stellenanzeige und ein Firmenname sowie die gewählte grammatische Form. Dein Name, Telefon, E-Mail, Adresse, Ort, Links und Foto werden NICHT gesendet. Die Unterschrift unter dem Anschreiben ergänzt die App auf deinem Gerät.</li>
+</ul>
+<p>Wir senden nur das, was du selbst eingegeben oder eingefügt hast. Enthält der Text personenbezogene Daten (deine oder die Dritter), werden sie mitgesendet. Bitte gib keine besonderen Kategorien von Daten ein (z. B. zu Gesundheit, Religion oder Meinungen).</p>
+<p>So verarbeiten wir diese Daten: Der Text wird über eine verschlüsselte Verbindung an eine Cloud-Funktion (Google Firebase / Google Cloud, Region in der Europäischen Union) gesendet, die ihn an ein KI-Modell von Google (Vertex AI) weitergibt, das Daten in der EU verarbeitet. Google handelt als unser Auftragsverarbeiter auf Grundlage der Datenverarbeitungsbedingungen von Google Cloud und nutzt diese Daten danach nicht zum Training von Modellen. Wir speichern weder die gesendeten Texte noch die erzeugten Antworten, schreiben sie nicht in Logs, und das Ergebnis wird nur in der App angezeigt. Wir treffen keine automatisierten Entscheidungen.</p>
+<p>Technische Daten: Zum Schutz des Dienstes vor Missbrauch und übermäßigen Kosten meldet sich die App anonym bei Firebase Authentication an (zufällige Kennung, ohne E-Mail und Passwort). Der Server zählt die tägliche Anzahl der Anfragen für diese Kennung und für einen Hash der IP-Adresse mit einem täglich wechselnden Salt; die IP-Adresse selbst wird nicht in unserer Datenbank gespeichert. Die Zähler werden nur kurz und nur für die Limits aufbewahrt. Standard-Logs der Google-Cloud-Infrastruktur können für begrenzte Zeit technische Anfragedaten, einschließlich der IP-Adresse, enthalten.</p>
+<p>Rechtsgrundlage: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du vor der ersten Nutzung der jeweiligen Funktion erteilst. Du kannst sie jederzeit widerrufen, indem du die Funktion nicht mehr nutzt oder die Daten der App löschst (die Einwilligung merken wir uns nur lokal auf deinem Gerät). Der Widerruf berührt nicht die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung.</p>
+<p>KI-Antworten können ungenau sein oder Fehler enthalten. Prüfe den Text immer, bevor du ihn verwendest: Du bist für das Dokument verantwortlich, das du an einen Arbeitgeber sendest. Ein schlechtes Ergebnis kannst du aus der App per E-Mail melden.</p>
+<p>Die KI-Funktionen sind möglicherweise in einigen App-Versionen und Ländern nicht verfügbar, und ihre Tageslimits können sich ändern.</p>
+
+<h2>7. Kontakt</h2>
 <p>Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine E-Mail-Adresse und die von dir übermittelten Informationen, um:</p>
 <ul>
 <li>Deine Anfrage zu beantworten.</li>
@@ -694,12 +783,13 @@ a { color:var(--brand); }
 <p>Wir bewahren die Korrespondenz so lange auf, wie es zur Klärung der Angelegenheit erforderlich ist, und gegebenenfalls zur Erfüllung rechtlicher Pflichten sowie zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.</p>
 <p>Bitte sende uns bei Supportanfragen keine unnötigen personenbezogenen oder sensiblen Informationen.</p>
 
-<h2>7. Empfänger und internationale Datenübermittlung</h2>
+<h2>8. Empfänger und internationale Datenübermittlung</h2>
 <p>Je nach App-Version und aktivierten Funktionen können folgende Dienste Dritter genutzt werden:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) und Google Cloud Vertex AI — nur bei Nutzung der KI-Funktionen.</li>
 </ul>
 <p>Diese Dienste können Informationen gemäß ihren eigenen Datenschutzerklärungen und den Anforderungen des geltenden Rechts verarbeiten.</p>
 <p>Unser E-Mail-Dienstanbieter kann die Informationen verarbeiten, die zur Zustellung und Speicherung der Support-Korrespondenz erforderlich sind.</p>
@@ -708,7 +798,7 @@ a { color:var(--brand); }
 <p>Gegebenenfalls muss die internationale Datenübermittlung mit den im Datenschutzrecht vorgesehenen Garantien erfolgen.</p>
 <p>Weitere Informationen zur internationalen Datenübermittlung durch Google findest du unter: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. Deine Rechte</h2>
+<h2>9. Deine Rechte</h2>
 <p>Nach geltendem Datenschutzrecht und abhängig von den Umständen der Verarbeitung kannst du folgende Rechte haben:</p>
 <ul>
 <li>Auskunft über deine personenbezogenen Daten.</li>
@@ -724,11 +814,11 @@ a { color:var(--brand); }
 <p>Den lokal in der App gespeicherten Inhalt deines Lebenslaufs kannst du direkt auf deinem eigenen Gerät kontrollieren.</p>
 <p>Für personenbezogene Daten, die Google eigenständig verarbeitet, kannst du außerdem die verfügbaren Datenschutzeinstellungen und die Verfahren von Google zur Einreichung entsprechender Anfragen nutzen.</p>
 
-<h2>9. Kinder</h2>
+<h2>10. Kinder</h2>
 <p>Die App richtet sich an volljährige Personen ab 18 Jahren und nicht an Kinder.</p>
 <p>Wir erheben wissentlich keine personenbezogenen Informationen direkt von Kindern.</p>
 
-<h2>10. Änderungen dieser Datenschutzerklärung</h2>
+<h2>11. Änderungen dieser Datenschutzerklärung</h2>
 <p>Wir können diese Datenschutzerklärung aktualisieren, um Änderungen an der App, an Diensten Dritter oder an den Anforderungen des geltenden Rechts zu berücksichtigen.</p>
 <p>Die aktuelle Fassung der Datenschutzerklärung ist auf dieser Seite verfügbar; das Datum der letzten Aktualisierung steht oben im Dokument.</p>
 <p>Sofern gesetzlich erforderlich, werden wesentliche Änderungen zusätzlich auf geeignete Weise mitgeteilt.</p>
@@ -743,7 +833,7 @@ a { color:var(--brand); }
 <p>Контактный адрес электронной почты по вопросам конфиденциальности: <a href="mailto:appvsdeveloper@gmail.com">appvsdeveloper@gmail.com</a>.</p>
 
 <h2>2. Коротко о главном</h2>
-<p>Приложение не требует создания учётной записи и не передаёт содержимое вашего резюме на наши серверы. Мы не используем собственную систему аналитики.</p>
+<p>Приложение не требует создания учётной записи и не передаёт содержимое вашего резюме на наши серверы (за исключением необязательных функций ИИ, описанных в разделе 6). Мы не используем собственную систему аналитики.</p>
 <p>Данные вашего резюме обрабатываются и хранятся локально на вашем устройстве.</p>
 <p>Отдельные версии Приложения могут использовать сторонние сервисы для показа рекламы, управления согласием пользователей и совершения покупок, как описано ниже. Доступность этих сервисов может зависеть от версии Приложения и страны.</p>
 
@@ -760,7 +850,7 @@ a { color:var(--brand); }
 <li>Квалификации и профессиональные навыки.</li>
 </ul>
 <p>Приложение обрабатывает эту информацию локально для создания, редактирования, предварительного просмотра и экспорта вашего резюме.</p>
-<p>Мы не получаем содержимое вашего резюме и не имеем удалённого доступа к нему.</p>
+<p>Мы не получаем содержимое вашего резюме и не имеем удалённого доступа к нему. Исключение — фрагменты, которые вы сами отправляете в необязательные функции ИИ (раздел 6).</p>
 <p>Вы можете удалить локально сохранённые резюме непосредственно в Приложении или удалить локальные данные Приложения в настройках своего устройства.</p>
 <p>PDF-файлы и резервные копии создаются по вашему запросу. В зависимости от устройства и версии Android они могут сохраняться в папке «Загрузки» или экспортироваться через системное меню «Поделиться».</p>
 <p>Экспортированные файлы могут оставаться на вашем устройстве даже после удаления резюме или самого Приложения. Вы самостоятельно отвечаете за удаление этих файлов, когда они больше не нужны.</p>
@@ -801,7 +891,21 @@ a { color:var(--brand); }
 <p>Возможность восстановления покупки зависит от реализованного механизма покупок и функциональности Google Play.</p>
 <p>Дополнительная информация об обработке платёжных данных компанией Google доступна в политике конфиденциальности Google.</p>
 
-<h2>6. Связь с нами</h2>
+<h2>6. Функции ИИ (необязательные)</h2>
+<p>Приложение может предлагать необязательные функции ИИ: «Улучшить с ИИ» (улучшение выбранного фрагмента текста) и «Написать сопроводительное письмо». Они работают только после вашего нажатия, а перед первым использованием каждой из них мы просим вашего согласия. Без согласия ничего не отправляется. Остальные функции Приложения работают без ИИ.</p>
+<p>Какие данные отправляются:</p>
+<ul>
+<li>При «Улучшить с ИИ»: только текст выбранного вами поля (например, summary или описание обязанностей) и язык документа.</li>
+<li>При сопроводительном письме: краткое содержание резюме (должность, summary, опыт, образование, навыки, языки), по желанию вставленное вами объявление о вакансии и название компании, а также выбранная грамматическая форма. Имя и фамилия, телефон, e-mail, адрес, город, ссылки и фото НЕ отправляются. Подпись под письмом добавляет Приложение на вашем устройстве.</li>
+</ul>
+<p>Мы отправляем только то, что вы сами ввели или вставили. Если в тексте есть персональные данные (ваши или третьих лиц), они будут отправлены вместе с ним. Просим не вводить данные особых категорий (например, о здоровье, вероисповедании или взглядах).</p>
+<p>Как мы обрабатываем эти данные: текст передаётся по зашифрованному соединению в облачную функцию (Google Firebase / Google Cloud, регион в Европейском союзе), которая передаёт его модели ИИ Google (Vertex AI), обрабатывающей данные в ЕС. Google выступает нашим обработчиком данных на основании условий обработки данных Google Cloud и в соответствии с ними не использует эти данные для обучения моделей. Мы не храним отправленные тексты и сгенерированные ответы, не записываем их в журналы, а результат показывается только в Приложении. Мы не принимаем автоматизированных решений.</p>
+<p>Технические данные: чтобы защитить сервис от злоупотреблений и чрезмерных расходов, Приложение анонимно входит в Firebase Authentication (случайный идентификатор, без e-mail и пароля). Сервер считает суточное число запросов для этого идентификатора и для хеша IP-адреса с ежедневно меняющейся «солью»; сам IP-адрес в нашей базе не сохраняется. Счётчики хранятся недолго и только для лимитов. Стандартные журналы инфраструктуры Google Cloud могут в течение ограниченного времени содержать технические данные запроса, включая IP-адрес.</p>
+<p>Правовое основание: ваше согласие (ст. 6(1)(a) GDPR), которое вы даёте перед первым использованием соответствующей функции. Вы можете отозвать его в любое время, перестав пользоваться функцией или удалив данные Приложения (согласие мы запоминаем только локально на вашем устройстве). Отзыв согласия не влияет на законность обработки до его отзыва.</p>
+<p>Ответы ИИ могут быть неточными или содержать ошибки. Всегда проверяйте текст перед использованием: вы отвечаете за документ, который отправляете работодателю. О плохом результате можно сообщить письмом по e-mail из Приложения.</p>
+<p>Функции ИИ могут быть недоступны в некоторых версиях Приложения и странах, а их суточные лимиты могут меняться.</p>
+
+<h2>7. Связь с нами</h2>
 <p>Если вы обращаетесь к нам по электронной почте, мы обрабатываем ваш адрес электронной почты и предоставленную вами информацию для:</p>
 <ul>
 <li>Ответа на ваше обращение.</li>
@@ -812,12 +916,13 @@ a { color:var(--brand); }
 <p>Мы храним переписку в течение времени, необходимого для решения вопроса, а в соответствующих случаях — для выполнения юридических обязательств, установления, осуществления или защиты правовых требований.</p>
 <p>Обращаясь в службу поддержки, просим не отправлять лишнюю персональную или чувствительную информацию.</p>
 
-<h2>7. Получатели данных и международная передача</h2>
+<h2>8. Получатели данных и международная передача</h2>
 <p>В зависимости от версии Приложения и включённых функций могут использоваться следующие сторонние сервисы:</p>
 <ul>
 <li>Google AdMob.</li>
 <li>Google User Messaging Platform.</li>
 <li>Google Play Billing.</li>
+<li>Google Firebase (Authentication, Cloud Functions, Firestore) и Google Cloud Vertex AI — только при использовании функций ИИ.</li>
 </ul>
 <p>Эти сервисы могут обрабатывать информацию в соответствии с собственными политиками конфиденциальности и требованиями применимого законодательства.</p>
 <p>Поставщик наших услуг электронной почты может обрабатывать информацию, необходимую для доставки и хранения переписки со службой поддержки.</p>
@@ -826,7 +931,7 @@ a { color:var(--brand); }
 <p>В соответствующих случаях международная передача данных должна осуществляться с применением гарантий защиты, предусмотренных законодательством о защите персональных данных.</p>
 <p>Дополнительная информация о международной передаче данных компанией Google доступна по адресу: <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></p>
 
-<h2>8. Ваши права</h2>
+<h2>9. Ваши права</h2>
 <p>В соответствии с применимым законодательством о защите персональных данных и в зависимости от обстоятельств их обработки вы можете иметь право:</p>
 <ul>
 <li>Получать доступ к своим персональным данным.</li>
@@ -842,11 +947,11 @@ a { color:var(--brand); }
 <p>Содержимое резюме, которое локально хранится в Приложении, можно контролировать непосредственно на собственном устройстве.</p>
 <p>В отношении персональных данных, которые Google обрабатывает самостоятельно, вы также можете использовать доступные средства управления конфиденциальностью и механизмы подачи соответствующих запросов в Google.</p>
 
-<h2>9. Дети</h2>
+<h2>10. Дети</h2>
 <p>Приложение предназначено для совершеннолетних лиц от 18 лет и не ориентировано на детей.</p>
 <p>Мы сознательно не собираем персональную информацию непосредственно у детей.</p>
 
-<h2>10. Изменения политики конфиденциальности</h2>
+<h2>11. Изменения политики конфиденциальности</h2>
 <p>Мы можем обновлять настоящую Политику конфиденциальности, чтобы отразить изменения в Приложении, сторонних сервисах или требованиях применимого законодательства.</p>
 <p>Актуальная версия Политики конфиденциальности будет доступна на этой странице, а дата последнего обновления будет указываться в верхней части документа.</p>
 <p>Если этого требует законодательство, информация о существенных изменениях будет сообщаться соответствующими дополнительными способами.</p>

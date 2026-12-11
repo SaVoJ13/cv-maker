@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "970784024041",
+    "project_id": "freecv-ai-savoj13",
+    "storage_bucket": "freecv-ai-savoj13.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:970784024041:android:b8cd093d606ad5f7ffd778",
+        "android_client_info": {
+          "package_name": "com.savoj13.freecv"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfEu3-lpRv1w-1m-Qff2WnE2Xv1ZPb8ug"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
