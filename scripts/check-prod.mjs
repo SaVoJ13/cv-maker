@@ -37,6 +37,42 @@ export function findForbidden(files, read = (p) => readFileSync(p, 'utf8')) {
   return hits;
 }
 
+/** Прапорці монетизації, які зібрані у JS (мініфікований код пише true/false як !0/!1). */
+export const FLAG_KEYS = ['gatingEnabled', 'adsEnabled', 'testAds'];
+
+export function parseFlag(v) {
+  return v === '!0' || v === 'true';
+}
+
+/** Знаходить значення прапорців у тексті зібраного JS; ключ без збігу не потрапляє в результат. */
+export function findFlags(text) {
+  const out = {};
+  for (const key of FLAG_KEYS) {
+    const m = new RegExp(`${key}:(!0|!1|true|false)`).exec(text);
+    if (m) out[key] = parseFlag(m[1]);
+  }
+  return out;
+}
+
+/**
+ * Порівнює прапорці, зібрані у файлах Android, із src/monetization/config.ts.
+ * Так видно застарілі файли: наприклад, після `android:sync` (testAds:false) зібрали тестову збірку без `android:sync:closed`.
+ * Повертає список проблем українською; порожній список = усе збігається.
+ */
+export function flagProblems(files, expected, read = (p) => readFileSync(p, 'utf8')) {
+  const seen = {};
+  for (const f of files) {
+    if (!f.endsWith('.js')) continue;
+    Object.assign(seen, findFlags(read(f)));
+  }
+  const problems = [];
+  for (const key of FLAG_KEYS) {
+    if (!(key in seen)) problems.push(`у файлах Android не знайдено прапорець ${key}`);
+    else if (seen[key] !== expected[key]) problems.push(`у файлах Android ${key}: ${seen[key]}, а в конфігурації ${expected[key]}. Файли застарілі: виконайте npm run android:sync:closed (або android:sync для магазину) і зберіть .aab знову`);
+  }
+  return problems;
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const vite = join('node_modules', 'vite', 'bin', 'vite.js');
   const args = process.argv.slice(2);
@@ -75,6 +111,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       for (const h of hits) console.error('✗ android: знайдено «' + h.mark + '» (' + h.what + ') у ' + h.file);
       if (hits.length) failed = true;
       else console.log('✓ android: у файлах застосунку (assets/public) заглушок і кнопки розробника немає');
+      const flags = flagProblems(walk(dir), MONETIZATION);
+      for (const p of flags) console.error('✗ android: ' + p);
+      if (flags.length) failed = true;
+      else console.log('✓ android: прапорці монетизації у файлах застосунку збігаються з конфігурацією');
     }
   }
   process.exit(failed ? 1 : 0);
