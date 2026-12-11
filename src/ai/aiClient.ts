@@ -1,0 +1,117 @@
+import { AI_CONFIG } from './config';
+import { aiErrorFromResponse, type AiErrorCode, type AiField } from '../domain/aiAssist';
+import type { DocLang } from '../domain/types';
+
+const TOKEN_KEY = 'cvmaker.aiAuth';
+const CONSENT_KEY = 'cvmaker.aiConsent';
+
+interface Tokens {
+  idToken: string;
+  refreshToken: string;
+  /** Момент закінчення дії idToken, мс */
+  expiresAt: number;
+}
+
+export class AiError extends Error {
+  constructor(public code: AiErrorCode) {
+    super(code);
+  }
+}
+
+export function hasAiConsent(): boolean {
+  try {
+    return localStorage.getItem(CONSENT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setAiConsent(): void {
+  try {
+    localStorage.setItem(CONSENT_KEY, '1');
+  } catch {
+    /* пам'ять недоступна: згоду просто спитаємо ще раз */
+  }
+}
+
+function loadTokens(): Tokens | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null') as Tokens | null;
+    return v && typeof v.idToken === 'string' && typeof v.refreshToken === 'string' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveTokens(t: Tokens): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, JSON.stringify(t));
+  } catch {
+    /* без збереження просто створимо анонімний вхід наново */
+  }
+}
+
+async function postJson(url: string, body: unknown, signal: AbortSignal, headers: Record<string, string> = {}) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal });
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  return { res, data };
+}
+
+/** Анонімний вхід Firebase (без пошти й пароля): потрібен лише для лічильників і захисту від зловживань. */
+async function signUp(signal: AbortSignal): Promise<Tokens> {
+  const { res, data } = await postJson(`${AI_CONFIG.signUpUrl}?key=${AI_CONFIG.apiKey}`, { returnSecureToken: true }, signal);
+  if (!res.ok || typeof data.idToken !== 'string') throw new AiError('auth');
+  const t = { idToken: data.idToken, refreshToken: String(data.refreshToken), expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000 };
+  saveTokens(t);
+  return t;
+}
+
+async function refresh(old: Tokens, signal: AbortSignal): Promise<Tokens> {
+  const res = await fetch(`${AI_CONFIG.refreshUrl}?key=${AI_CONFIG.apiKey}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(old.refreshToken)}`,
+    signal,
+  });
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok || typeof data.id_token !== 'string') return signUp(signal);
+  const t = { idToken: data.id_token, refreshToken: String(data.refresh_token), expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000 };
+  saveTokens(t);
+  return t;
+}
+
+async function getToken(signal: AbortSignal): Promise<string> {
+  const cur = loadTokens();
+  if (!cur) return (await signUp(signal)).idToken;
+  if (cur.expiresAt - Date.now() > 60_000) return cur.idToken;
+  return (await refresh(cur, signal)).idToken;
+}
+
+/**
+ * Надсилає ЛИШЕ текст одного поля (без імені, телефону й пошти) на хмарну функцію й повертає покращений варіант.
+ * Кидає AiError з кодом, який `aiErrorMessageKey` переводить у повідомлення.
+ */
+export async function improveText(text: string, field: AiField, lang: DocLang): Promise<string> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AI_CONFIG.timeoutMs);
+  try {
+    let token = await getToken(ctl.signal);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { res, data } = await postJson(AI_CONFIG.functionUrl, { text, field, lang }, ctl.signal, { Authorization: `Bearer ${token}` });
+      if (res.ok && typeof data.text === 'string' && data.text) return data.text;
+      const code = aiErrorFromResponse(res.status, data.error);
+      // Токен міг застаріти або бути відкликаним: один раз створюємо вхід наново й повторюємо.
+      if (code === 'auth' && attempt === 0) {
+        token = (await signUp(ctl.signal)).idToken;
+        continue;
+      }
+      throw new AiError(code);
+    }
+    throw new AiError('upstream');
+  } catch (e) {
+    if (e instanceof AiError) throw e;
+    throw new AiError('network');
+  } finally {
+    clearTimeout(timer);
+  }
+}

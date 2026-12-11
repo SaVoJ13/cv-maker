@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Клієнтам доступ закрито повністю: лічильники веде лише хмарна функція (Admin SDK обходить правила).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
