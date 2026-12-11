@@ -6,6 +6,7 @@ const { getAppCheck } = require('firebase-admin/app-check');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { GoogleGenAI } = require('@google/genai');
 const crypto = require('node:crypto');
+const { extractUsage, statsUpdate } = require('./usage');
 const { validateInput, buildLetterContents, dayKey, checkLimits, LIMITS, buildSystemPrompt, cleanOutput } = require('./limits');
 
 initializeApp();
@@ -19,6 +20,9 @@ const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash']
 // App Check (Play Integrity). false = режим спостереження: запити без токена приймаємо, але пишемо в журнал.
 // Коли в журналі стабільно «appcheck ok» від справжніх збірок, ставимо true: тоді запити без дійсного токена відхиляються.
 const ENFORCE_APP_CHECK = false;
+// Облік токенів потрібен лише на час тестування (внутрішнє тестування), щоб знати середню ціну запиту.
+// Перед випуском ШІ в Production поставте false й розгорніть функцію: тоді статистика не збирається й не логується.
+const COLLECT_USAGE_STATS = true;
 const ALLOWED_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
 
 function setCors(req, res) {
@@ -56,6 +60,21 @@ async function consume(uid, req) {
     for (const r of Object.values(refs)) tx.set(r, { n: FieldValue.increment(1), expireAt }, { merge: true });
     return null;
   });
+}
+
+/**
+ * Додає токени запиту до добової статистики (колекція aiStats, документ YYYYMMDD) і пише рядок у журнал.
+ * Лише числа: тексти не зберігаються. Збій обліку не повинен ламати відповідь користувачу.
+ */
+async function recordUsage(field, used, meta) {
+  if (!COLLECT_USAGE_STATS) return;
+  try {
+    const usage = extractUsage(meta);
+    await db.doc(`aiStats/${dayKey(new Date())}`).set(statsUpdate(field, used.model, used.location, usage, FieldValue.increment), { merge: true });
+    console.log('ai usage', JSON.stringify({ field, model: used.model, location: used.location, ...usage }));
+  } catch (e) {
+    console.warn('recordUsage failed:', e?.code || e?.name || 'error');
+  }
 }
 
 exports.improveText = onRequest(
@@ -103,6 +122,7 @@ exports.improveText = onRequest(
       const contents = field === 'letter' ? buildLetterContents(text, job, company) : text;
       const maxOutputTokens = field === 'letter' ? 1200 : 700;
       let out;
+      let used = { location: '', model: '' };
       outer: for (const location of AI_LOCATIONS) {
         const ai = new GoogleGenAI({ vertexai: true, project, location });
         for (const model of MODELS) {
@@ -112,6 +132,7 @@ exports.improveText = onRequest(
               contents,
               config: { systemInstruction: buildSystemPrompt(field, lang, gender), maxOutputTokens, temperature: 0.4 },
             });
+            used = { location, model };
             console.log('ai ok:', location, model);
             break outer;
           } catch (e) {
@@ -121,6 +142,7 @@ exports.improveText = onRequest(
         }
       }
       if (!out) throw new Error('no model available');
+      await recordUsage(field, used, out.usageMetadata);
       const result = cleanOutput(out.text, field);
       if (!result) return res.status(502).json({ error: 'empty' });
       return res.json({ text: result, limits: LIMITS.perUser });
