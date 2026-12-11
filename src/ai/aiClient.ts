@@ -106,13 +106,38 @@ async function getToken(signal: AbortSignal): Promise<string> {
   return (await refresh(cur, signal)).idToken;
 }
 
+/**
+ * Токен App Check (Play Integrity): підтверджує серверу, що запит іде зі справжнього додатка з Google Play.
+ * Лише в Android-додатку; у браузері або при збої повертає null (сервер у режимі спостереження це пропустить).
+ */
+let appCheckReady: Promise<boolean> | null = null;
+async function getAppCheckToken(): Promise<string | null> {
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    if (!Capacitor.isNativePlatform()) return null;
+    const { FirebaseAppCheck } = await import('@capacitor-firebase/app-check');
+    appCheckReady ??= FirebaseAppCheck.initialize({ isTokenAutoRefreshEnabled: true }).then(
+      () => true,
+      () => false,
+    );
+    if (!(await appCheckReady)) return null;
+    const { token } = await FirebaseAppCheck.getToken({ forceRefresh: false });
+    return token || null;
+  } catch {
+    return null;
+  }
+}
+
 async function callAi(body: Record<string, unknown>): Promise<string> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), AI_CONFIG.timeoutMs);
   try {
     let token = await getToken(ctl.signal);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const { res, data } = await postJson(AI_CONFIG.functionUrl, body, ctl.signal, { Authorization: `Bearer ${token}` });
+      const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+      const appCheck = await getAppCheckToken();
+      if (appCheck) headers['X-Firebase-AppCheck'] = appCheck;
+      const { res, data } = await postJson(AI_CONFIG.functionUrl, body, ctl.signal, headers);
       if (res.ok && typeof data.text === 'string' && data.text) return data.text;
       const code = aiErrorFromResponse(res.status, data.error);
       // Токен міг застаріти або бути відкликаним: один раз створюємо вхід наново й повторюємо.

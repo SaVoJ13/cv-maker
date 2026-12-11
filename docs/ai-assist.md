@@ -24,13 +24,21 @@
 - Текст користувача не зберігається й не потрапляє в логи.
 - Бюджетний сигнал 15 PLN у Google Cloud (лише лист, нічого не вимикає).
 
+## Захист ключів і App Check
+Код готовий, потрібні дії власника в консолях (докладні кроки дав Claude у чаті 11.12.2026).
+- **Веб-ключ** `AIzaSyA180…` (у `src/ai/config.ts`, лише для входу Identity Toolkit): обмежити за API (Identity Toolkit API, Token Service API) і за походженням (`https://localhost/*`).
+- **Android-ключ** `AIzaSyDfEu…` (у `android/app/google-services.json`): додаток його майже не використовує; обмежити за пакетом `com.savoj13.freecv` і SHA-1 ключа підпису Google Play.
+- **App Check**: плагін `@capacitor-firebase/app-check` (Play Integrity) додано; клієнт шле заголовок `X-Firebase-AppCheck`. Сервер у `functions/index.js` перевіряє токен у режимі **спостереження** (`ENFORCE_APP_CHECK = false`: без дійсного токена запит приймається, але пишеться в журнал `appcheck missing or invalid`). Коли в журналі стабільно `appcheck ok` від збірки з Google Play, ставимо `true` і розгортаємо функцію.
+- Для App Check потрібні: Play Integrity API у проєкті Google Cloud, зв'язок Play Console → App integrity з проєктом `freecv-ai-savoj13` (970784024041), реєстрація Android-додатка в Firebase App Check з провайдером Play Integrity, відбиток SHA-256 підпису Google Play в налаштуваннях Android-додатка Firebase.
+- Збірки, встановлені не з Google Play (наприклад, напряму з Android Studio), токена Play Integrity не отримають; для них потрібен debug-токен (див. документацію App Check).
+
 ## Що ще треба зробити перед випуском
-- Обмежити веб-ключ Firebase в Google Cloud Console (за API: Identity Toolkit; за походженням, якщо можливо).
-- Увімкнути App Check або іншу перевірку, що запити йдуть із справжнього додатка.
-- Політика конфіденційності: розділ про ШІ (Google Cloud як обробник, ЄС, без збереження) у 7 мовах; дата оновлення.
+- Обмежити ключі й перевести App Check у примусовий режим (розділ вище).
+- Політика конфіденційності: розділ про ШІ написано (7 мов); у день публікації оновити дату й виставити сторінку на сайті.
+- Увімкнути TTL для поля `expireAt` у Firestore (колекція `usage`).
 - Play Console: Data safety (текст користувача передається для обробки ШІ), правила Google Play щодо генеративного ШІ (є кнопка скарги).
 - Тексти Google Play: згадка про ШІ-помічника лише разом із релізом.
-- Прийняти Google Cloud DPA у консолі.
+- Прийняти умови обробки даних Firebase у консолі (Privacy and security).
 - Рішення власника: чи безкоштовний помічник, чи за рекламу, чи входить у Pass.
 
 ## Моделі

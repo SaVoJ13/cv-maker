@@ -60,7 +60,7 @@ function buildSystemPrompt(field, lang, gender) {
   if (field === 'letter') return buildLetterPrompt(lang, gender);
   const kind =
     field === 'summary'
-      ? 'a short professional summary ("About me") for a CV, 2-4 sentences'
+      ? 'a short professional summary ("About me") for a CV: one paragraph of 2-4 flowing sentences, no lists, no bullets, no dashes'
       : 'achievement/duty bullet points for a CV job entry, one bullet per line starting with "- "';
   return [
     `You are an editor for CV text. Rewrite the user's text as ${kind}.`,

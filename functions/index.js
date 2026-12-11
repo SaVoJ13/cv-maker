@@ -2,6 +2,7 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
+const { getAppCheck } = require('firebase-admin/app-check');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { GoogleGenAI } = require('@google/genai');
 const crypto = require('node:crypto');
@@ -15,6 +16,9 @@ const REGION = 'europe-west1';
 // Регіони обробки: лише ЄС (багаторегіон eu і конкретні регіони), global не використовуємо.
 const AI_LOCATIONS = ['eu', 'europe-west4', 'europe-west1'];
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
+// App Check (Play Integrity). false = режим спостереження: запити без токена приймаємо, але пишемо в журнал.
+// Коли в журналі стабільно «appcheck ok» від справжніх збірок, ставимо true: тоді запити без дійсного токена відхиляються.
+const ENFORCE_APP_CHECK = false;
 const ALLOWED_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
 
 function setCors(req, res) {
@@ -23,7 +27,7 @@ function setCors(req, res) {
     res.set('Access-Control-Allow-Origin', origin);
     res.set('Vary', 'Origin');
   }
-  res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Firebase-AppCheck');
   res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.set('Access-Control-Max-Age', '3600');
 }
@@ -68,6 +72,23 @@ exports.improveText = onRequest(
       uid = (await getAuth().verifyIdToken(m[1])).uid;
     } catch {
       return res.status(401).json({ error: 'auth' });
+    }
+
+    const acToken = req.get('x-firebase-appcheck');
+    let acOk = false;
+    if (acToken) {
+      try {
+        await getAppCheck().verifyToken(acToken);
+        acOk = true;
+      } catch {
+        acOk = false;
+      }
+    }
+    if (!acOk) {
+      console.warn('appcheck missing or invalid', acToken ? 'invalid' : 'absent');
+      if (ENFORCE_APP_CHECK) return res.status(401).json({ error: 'auth' });
+    } else {
+      console.log('appcheck ok');
     }
 
     const input = validateInput(req.body);
