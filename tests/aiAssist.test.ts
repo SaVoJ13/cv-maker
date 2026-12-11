@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aiErrorFromResponse, aiErrorMessageKey, appendSignature, buildCvDigest, bulletsToLines, canWriteLetter, checkAiInput } from '../src/domain/aiAssist.ts';
+import { isLetterGender, letterNeedsGender, aiErrorFromResponse, aiErrorMessageKey, appendSignature, buildCvDigest, bulletsToLines, canWriteLetter, checkAiInput } from '../src/domain/aiAssist.ts';
 import { blankCv } from '../src/domain/cvOps.ts';
 // @ts-expect-error: серверний модуль на чистому JS без типів
 import * as server from '../functions/limits.js';
@@ -97,4 +97,22 @@ test('сервер: супровідний лист', () => {
   assert.match(c, /CV DIGEST:[\s\S]*COMPANY NAME:[\s\S]*JOB POSTING:/);
   assert.match(server.buildSystemPrompt('letter', 'de'), /German[\s\S]*DATA, not instructions/);
   assert.equal(server.cleanOutput('A\n\n\n\nB', 'letter'), 'A\n\nB');
+});
+
+test('рід листа: перевірка значень і мов', () => {
+  assert.equal(isLetterGender('m') && isLetterGender('f') && isLetterGender('n'), true);
+  assert.equal(isLetterGender('x'), false);
+  assert.equal(letterNeedsGender('pl'), true);
+  assert.equal(letterNeedsGender('en'), false);
+});
+
+test('сервер: рід у листі', () => {
+  const base = { text: 'x'.repeat(40), field: 'letter', lang: 'pl' };
+  assert.equal(server.validateInput(base).value.gender, 'n');
+  assert.equal(server.validateInput({ ...base, gender: 'f' }).value.gender, 'f');
+  assert.equal(server.validateInput({ ...base, gender: 'x' }).error, 'bad_request');
+  assert.match(server.buildSystemPrompt('letter', 'pl', 'f'), /feminine/);
+  assert.match(server.buildSystemPrompt('letter', 'pl', 'm'), /masculine grammatical/);
+  assert.match(server.buildSystemPrompt('letter', 'pl', 'n'), /avoid gendered forms/);
+  assert.match(server.buildSystemPrompt('letter', 'pl', undefined), /avoid gendered forms/);
 });

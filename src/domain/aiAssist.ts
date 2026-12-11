@@ -54,6 +54,20 @@ export function bulletsToLines(text: string): string {
     .join('\n');
 }
 
+/** Граматичний рід автора листа: чоловічий, жіночий або нейтральний (формулювання без родових форм, де це можливо). */
+export type LetterGender = 'm' | 'f' | 'n';
+export const LETTER_GENDERS: readonly LetterGender[] = ['n', 'm', 'f'];
+
+export function isLetterGender(v: unknown): v is LetterGender {
+  return v === 'm' || v === 'f' || v === 'n';
+}
+
+/** Мови документа, де рід помітний у листі (в англійській вибір не потрібен). */
+const GENDERED_LANGS = ['pl', 'es', 'it', 'de', 'ru'];
+export function letterNeedsGender(lang: string): boolean {
+  return GENDERED_LANGS.includes(lang);
+}
+
 /** Межі для супровідного листа (дзеркало серверних: `functions/limits.js`). */
 export const LETTER_LIMITS = { minCv: 30, maxCv: 3500, maxJob: 3000, maxCompany: 100 } as const;
 

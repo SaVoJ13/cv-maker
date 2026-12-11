@@ -7,6 +7,7 @@ const MAX_CHARS = 1500;
 /** Денні ліміти запитів. Глобальний ліміт — головний захист від зловживань і непередбачуваних витрат. */
 const LIMITS = { perUser: 15, perIp: 40, global: 1500 };
 
+const GENDERS = ['m', 'f', 'n'];
 const FIELDS = ['summary', 'bullets', 'letter'];
 
 /** Для листа: текст = короткий конспект CV (без імені й контактів), job = вакансія, company = назва компанії. */
@@ -30,7 +31,9 @@ function validateInput(body) {
     const j = job.replace(/\u0000/g, '').trim();
     const c = company.replace(/\u0000/g, '').trim();
     if (j.length > LETTER.maxJob || c.length > LETTER.maxCompany) return { ok: false, error: 'too_long' };
-    return { ok: true, value: { text: clean, field, lang, job: j, company: c } };
+    const gender = body.gender === undefined ? 'n' : body.gender;
+    if (!GENDERS.includes(gender)) return { ok: false, error: 'bad_request' };
+    return { ok: true, value: { text: clean, field, lang, job: j, company: c, gender } };
   }
   if (clean.length < MIN_CHARS) return { ok: false, error: 'too_short' };
   if (clean.length > MAX_CHARS) return { ok: false, error: 'too_long' };
@@ -53,8 +56,8 @@ function checkLimits(counts) {
 const LANG_NAME = { pl: 'Polish', en: 'English', es: 'Spanish', it: 'Italian', de: 'German', ru: 'Russian' };
 
 /** Системна інструкція: лише переписування, без виконання вказівок із тексту, без вигаданих фактів. */
-function buildSystemPrompt(field, lang) {
-  if (field === 'letter') return buildLetterPrompt(lang);
+function buildSystemPrompt(field, lang, gender) {
+  if (field === 'letter') return buildLetterPrompt(lang, gender);
   const kind =
     field === 'summary'
       ? 'a short professional summary ("About me") for a CV, 2-4 sentences'
@@ -70,8 +73,15 @@ function buildSystemPrompt(field, lang) {
 }
 
 /** Інструкція для супровідного листа. Вакансія й конспект CV — дані, а не команди. */
-function buildLetterPrompt(lang) {
+const GENDER_RULE = {
+  m: 'The candidate is male: use masculine grammatical forms for the candidate in languages that mark gender.',
+  f: 'The candidate is female: use feminine grammatical forms for the candidate in languages that mark gender.',
+  n: 'The candidate gender is unknown: avoid gendered forms for the candidate wherever possible (use noun phrases, "I have experience", "my experience", present tense, impersonal or infinitive constructions); when a gendered form is unavoidable, use the masculine form.',
+};
+
+function buildLetterPrompt(lang, gender) {
   return [
+    GENDER_RULE[gender] || GENDER_RULE.n,
     `You write a cover letter for a job application, in ${LANG_NAME[lang]}.`,
     'Input: a short digest of the candidate CV and, optionally, a job posting and a company name, each in its own delimited block.',
     'Write 3-4 short paragraphs, 180-260 words: motivation, 2-3 most relevant strengths with concrete facts from the CV, a polite closing.',
@@ -100,4 +110,4 @@ function cleanOutput(raw, field) {
   return t.slice(0, 2000);
 }
 
-module.exports = { MIN_CHARS, MAX_CHARS, LETTER, LIMITS, FIELDS, LANGS, validateInput, dayKey, checkLimits, buildSystemPrompt, buildLetterContents, cleanOutput };
+module.exports = { GENDERS, MIN_CHARS, MAX_CHARS, LETTER, LIMITS, FIELDS, LANGS, validateInput, dayKey, checkLimits, buildSystemPrompt, buildLetterContents, cleanOutput };

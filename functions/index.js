@@ -78,7 +78,7 @@ exports.improveText = onRequest(
       if (denied) return res.status(429).json({ error: denied });
 
       const project = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT;
-      const { text, field, lang, job, company } = input.value;
+      const { text, field, lang, job, company, gender } = input.value;
       const contents = field === 'letter' ? buildLetterContents(text, job, company) : text;
       const maxOutputTokens = field === 'letter' ? 1200 : 700;
       let out;
@@ -89,7 +89,7 @@ exports.improveText = onRequest(
             out = await ai.models.generateContent({
               model,
               contents,
-              config: { systemInstruction: buildSystemPrompt(field, lang), maxOutputTokens, temperature: 0.4 },
+              config: { systemInstruction: buildSystemPrompt(field, lang, gender), maxOutputTokens, temperature: 0.4 },
             });
             console.log('ai ok:', location, model);
             break outer;

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Cv } from '../domain/types';
-import { LETTER_LIMITS, aiErrorMessageKey, appendSignature, buildCvDigest, canWriteLetter, type AiErrorCode } from '../domain/aiAssist';
+import { LETTER_GENDERS, LETTER_LIMITS, aiErrorMessageKey, appendSignature, buildCvDigest, canWriteLetter, letterNeedsGender, type AiErrorCode, type LetterGender } from '../domain/aiAssist';
 import { AI_CONFIG } from '../ai/config';
-import { AiError, hasLetterConsent, setLetterConsent, writeLetter } from '../ai/aiClient';
+import { AiError, hasLetterConsent, loadLetterGender, saveLetterGender, setLetterConsent, writeLetter } from '../ai/aiClient';
 import { useStore } from '../store/StoreProvider';
 import { Icon } from './Icon';
-import { Area, Callout, Dialog, Field } from './ui';
+import { Area, Callout, Dialog, Field, Segmented } from './ui';
 
 type Step = 'form' | 'consent' | 'working' | 'result' | 'error';
 
@@ -23,6 +23,7 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
   const [letter, setLetter] = useState('');
   const [err, setErr] = useState<AiErrorCode | null>(null);
   const [copied, setCopied] = useState(false);
+  const [gender, setGender] = useState<LetterGender>(loadLetterGender);
 
   if (!AI_CONFIG.enabled) return null;
   const ready = canWriteLetter(cv);
@@ -30,7 +31,7 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
   const run = async () => {
     setStep('working');
     try {
-      const out = await writeLetter(buildCvDigest(cv), job.trim(), company.trim(), cv.lang);
+      const out = await writeLetter(buildCvDigest(cv), job.trim(), company.trim(), cv.lang, letterNeedsGender(cv.lang) ? gender : 'n');
       setLetter(appendSignature(out, cv.data.basics.name));
       setCopied(false);
       setStep('result');
@@ -157,6 +158,20 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
               <Field id="cl_company" label={t('cl_company')} value={company} maxLength={LETTER_LIMITS.maxCompany} onChange={setCompany} />
               <Area id="cl_job" label={t('cl_job')} rows={6} value={job} onChange={setJob} counter={{ text: `${job.length}/${LETTER_LIMITS.maxJob}`, ok: job.length <= LETTER_LIMITS.maxJob }} />
               <p className="hint">{t('cl_job_hint')}</p>
+              {letterNeedsGender(cv.lang) ? (
+                <>
+                  <Segmented<LetterGender>
+                    label={t('cl_gender')}
+                    value={gender}
+                    options={LETTER_GENDERS.map((g) => ({ value: g, label: t(`cl_gender_${g}` as const) }))}
+                    onChange={(g) => {
+                      setGender(g);
+                      saveLetterGender(g);
+                    }}
+                  />
+                  <p className="hint">{t('cl_gender_hint')}</p>
+                </>
+              ) : null}
             </>
           ) : null}
           {step === 'consent' ? <p className="hint">{t('cl_consent')}</p> : null}

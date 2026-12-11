@@ -1,10 +1,11 @@
 import { AI_CONFIG } from './config';
-import { aiErrorFromResponse, type AiErrorCode } from '../domain/aiAssist';
+import { aiErrorFromResponse, isLetterGender, type AiErrorCode, type LetterGender } from '../domain/aiAssist';
 import type { DocLang } from '../domain/types';
 
 const TOKEN_KEY = 'cvmaker.aiAuth';
 const CONSENT_KEY = 'cvmaker.aiConsent';
 const LETTER_CONSENT_KEY = 'cvmaker.aiLetterConsent';
+const GENDER_KEY = 'cvmaker.aiLetterGender';
 
 interface Tokens {
   idToken: string;
@@ -139,6 +140,24 @@ export function improveText(text: string, field: 'summary' | 'bullets', lang: Do
 }
 
 /** Супровідний лист: конспект CV (без імені й контактів), необов'язково вакансія й назва компанії. */
-export function writeLetter(digest: string, job: string, company: string, lang: DocLang): Promise<string> {
-  return callAi({ text: digest, field: 'letter', lang, job, company });
+export function writeLetter(digest: string, job: string, company: string, lang: DocLang, gender: LetterGender): Promise<string> {
+  return callAi({ text: digest, field: 'letter', lang, job, company, gender });
+}
+
+/** Останній обраний рід листа; за замовчуванням нейтральний. */
+export function loadLetterGender(): LetterGender {
+  try {
+    const v = localStorage.getItem(GENDER_KEY);
+    return isLetterGender(v) ? v : 'n';
+  } catch {
+    return 'n';
+  }
+}
+
+export function saveLetterGender(g: LetterGender): void {
+  try {
+    localStorage.setItem(GENDER_KEY, g);
+  } catch {
+    /* не запам'ятовуємо */
+  }
 }
