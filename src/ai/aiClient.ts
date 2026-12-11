@@ -1,9 +1,10 @@
 import { AI_CONFIG } from './config';
-import { aiErrorFromResponse, type AiErrorCode, type AiField } from '../domain/aiAssist';
+import { aiErrorFromResponse, type AiErrorCode } from '../domain/aiAssist';
 import type { DocLang } from '../domain/types';
 
 const TOKEN_KEY = 'cvmaker.aiAuth';
 const CONSENT_KEY = 'cvmaker.aiConsent';
+const LETTER_CONSENT_KEY = 'cvmaker.aiLetterConsent';
 
 interface Tokens {
   idToken: string;
@@ -31,6 +32,23 @@ export function setAiConsent(): void {
     localStorage.setItem(CONSENT_KEY, '1');
   } catch {
     /* пам'ять недоступна: згоду просто спитаємо ще раз */
+  }
+}
+
+/** Згода на лист окрема: туди йде більше даних (зміст CV й текст вакансії). */
+export function hasLetterConsent(): boolean {
+  try {
+    return localStorage.getItem(LETTER_CONSENT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setLetterConsent(): void {
+  try {
+    localStorage.setItem(LETTER_CONSENT_KEY, '1');
+  } catch {
+    /* згоду просто спитаємо ще раз */
   }
 }
 
@@ -87,17 +105,13 @@ async function getToken(signal: AbortSignal): Promise<string> {
   return (await refresh(cur, signal)).idToken;
 }
 
-/**
- * Надсилає ЛИШЕ текст одного поля (без імені, телефону й пошти) на хмарну функцію й повертає покращений варіант.
- * Кидає AiError з кодом, який `aiErrorMessageKey` переводить у повідомлення.
- */
-export async function improveText(text: string, field: AiField, lang: DocLang): Promise<string> {
+async function callAi(body: Record<string, unknown>): Promise<string> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), AI_CONFIG.timeoutMs);
   try {
     let token = await getToken(ctl.signal);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const { res, data } = await postJson(AI_CONFIG.functionUrl, { text, field, lang }, ctl.signal, { Authorization: `Bearer ${token}` });
+      const { res, data } = await postJson(AI_CONFIG.functionUrl, body, ctl.signal, { Authorization: `Bearer ${token}` });
       if (res.ok && typeof data.text === 'string' && data.text) return data.text;
       const code = aiErrorFromResponse(res.status, data.error);
       // Токен міг застаріти або бути відкликаним: один раз створюємо вхід наново й повторюємо.
@@ -114,4 +128,17 @@ export async function improveText(text: string, field: AiField, lang: DocLang): 
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Надсилає ЛИШЕ текст одного поля (без імені, телефону й пошти) на хмарну функцію й повертає покращений варіант.
+ * Кидає AiError з кодом, який `aiErrorMessageKey` переводить у повідомлення.
+ */
+export function improveText(text: string, field: 'summary' | 'bullets', lang: DocLang): Promise<string> {
+  return callAi({ text, field, lang });
+}
+
+/** Супровідний лист: конспект CV (без імені й контактів), необов'язково вакансія й назва компанії. */
+export function writeLetter(digest: string, job: string, company: string, lang: DocLang): Promise<string> {
+  return callAi({ text: digest, field: 'letter', lang, job, company });
 }

@@ -14,6 +14,7 @@ import { useStore } from '../store/StoreProvider';
 import { Icon } from './Icon';
 import { PhraseButton } from './PhrasePicker';
 import { AiButton } from './AiAssist';
+import { CoverLetterBlock } from './CoverLetter';
 import { Area, Check, Field, ItemTools, SelectField } from './ui';
 
 export interface TabProps {
@@ -807,6 +808,8 @@ export function ContentTab({ cv, update, open, onOpen }: TabProps & { open: Sect
         )}
         <p className="hint">{t('rodo_note')}</p>
       </Section>
+
+      <CoverLetterBlock cv={cv} />
     </div>
   );
 }

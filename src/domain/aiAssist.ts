@@ -1,6 +1,8 @@
 /** Чиста логіка ШІ-помічника: перевірка тексту перед відправкою й відповідність кодів помилок сервера повідомленням. */
 
-export type AiField = 'summary' | 'bullets';
+import type { Cv } from './types';
+
+export type AiField = 'summary' | 'bullets' | 'letter';
 
 export type AiErrorCode = 'too_short' | 'too_long' | 'limit_user' | 'limit_ip' | 'busy' | 'network' | 'upstream' | 'auth';
 
@@ -50,4 +52,48 @@ export function bulletsToLines(text: string): string {
     .map((l) => l.replace(/^\s*[-•*]\s+/, '').trim())
     .filter(Boolean)
     .join('\n');
+}
+
+/** Межі для супровідного листа (дзеркало серверних: `functions/limits.js`). */
+export const LETTER_LIMITS = { minCv: 30, maxCv: 3500, maxJob: 3000, maxCompany: 100 } as const;
+
+/**
+ * Короткий конспект CV для листа. Ім'я, телефон, пошта, адреса, місто, посилання й фото НЕ входять:
+ * вони в листі не потрібні, а підпис додає сам додаток (`appendSignature`).
+ */
+export function buildCvDigest(cv: Cv): string {
+  const d = cv.data;
+  const lines: string[] = [];
+  if (d.basics.title.trim()) lines.push(`Target role: ${d.basics.title.trim()}`);
+  if (d.summary.trim()) lines.push(`Summary: ${d.summary.trim()}`);
+  for (const e of d.experience) {
+    const head = [e.role.trim(), e.company.trim()].filter(Boolean).join(' @ ');
+    const period = [e.from.trim(), e.current ? 'present' : e.to.trim()].filter(Boolean).join(' - ');
+    const bullets = e.bullets
+      .split('\n')
+      .map((b) => b.trim())
+      .filter(Boolean)
+      .map((b) => `  - ${b}`);
+    if (head || bullets.length) lines.push(`Experience: ${head}${period ? ` (${period})` : ''}`, ...bullets);
+  }
+  for (const e of d.education) {
+    const head = [e.degree.trim(), e.field.trim(), e.school.trim()].filter(Boolean).join(', ');
+    if (head) lines.push(`Education: ${head}`);
+  }
+  if (d.skillsHard.trim()) lines.push(`Skills: ${d.skillsHard.trim()}`);
+  if (d.skillsSoft.trim()) lines.push(`Soft skills: ${d.skillsSoft.trim()}`);
+  const langs = d.languages.map((l) => [l.name.trim(), l.level].filter(Boolean).join(' ')).filter(Boolean);
+  if (langs.length) lines.push(`Languages: ${langs.join(', ')}`);
+  return lines.join('\n').slice(0, LETTER_LIMITS.maxCv);
+}
+
+/** Чи достатньо даних у CV, щоб писати лист (дзеркало серверного мінімуму). */
+export function canWriteLetter(cv: Cv): boolean {
+  return buildCvDigest(cv).length >= LETTER_LIMITS.minCv;
+}
+
+/** Додає підпис (ім'я з CV) під листом. Модель імені не знає й не вигадує. */
+export function appendSignature(letter: string, name: string): string {
+  const n = name.trim();
+  return n ? `${letter.trimEnd()}\n\n${n}` : letter.trimEnd();
 }

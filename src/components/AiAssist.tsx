@@ -21,7 +21,7 @@ export function AiButton({
   onChange,
 }: {
   cv: Cv;
-  field: AiField;
+  field: Exclude<AiField, 'letter'>;
   idPrefix: string;
   value: string;
   onChange: (next: string) => void;

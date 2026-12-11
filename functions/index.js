@@ -5,7 +5,7 @@ const { getAuth } = require('firebase-admin/auth');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { GoogleGenAI } = require('@google/genai');
 const crypto = require('node:crypto');
-const { validateInput, dayKey, checkLimits, LIMITS, buildSystemPrompt, cleanOutput } = require('./limits');
+const { validateInput, buildLetterContents, dayKey, checkLimits, LIMITS, buildSystemPrompt, cleanOutput } = require('./limits');
 
 initializeApp();
 const db = getFirestore();
@@ -78,7 +78,9 @@ exports.improveText = onRequest(
       if (denied) return res.status(429).json({ error: denied });
 
       const project = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT;
-      const { text, field, lang } = input.value;
+      const { text, field, lang, job, company } = input.value;
+      const contents = field === 'letter' ? buildLetterContents(text, job, company) : text;
+      const maxOutputTokens = field === 'letter' ? 1200 : 700;
       let out;
       outer: for (const location of AI_LOCATIONS) {
         const ai = new GoogleGenAI({ vertexai: true, project, location });
@@ -86,8 +88,8 @@ exports.improveText = onRequest(
           try {
             out = await ai.models.generateContent({
               model,
-              contents: text,
-              config: { systemInstruction: buildSystemPrompt(field, lang), maxOutputTokens: 700, temperature: 0.4 },
+              contents,
+              config: { systemInstruction: buildSystemPrompt(field, lang), maxOutputTokens, temperature: 0.4 },
             });
             console.log('ai ok:', location, model);
             break outer;

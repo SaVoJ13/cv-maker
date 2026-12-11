@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aiErrorFromResponse, aiErrorMessageKey, bulletsToLines, checkAiInput } from '../src/domain/aiAssist.ts';
+import { aiErrorFromResponse, aiErrorMessageKey, appendSignature, buildCvDigest, bulletsToLines, canWriteLetter, checkAiInput } from '../src/domain/aiAssist.ts';
+import { blankCv } from '../src/domain/cvOps.ts';
 // @ts-expect-error: серверний модуль на чистому JS без типів
 import * as server from '../functions/limits.js';
 
@@ -54,4 +55,46 @@ test('сервер: відповідь моделі очищується', () =>
   assert.equal(server.cleanOutput('- Doświadczony sprzedawca', 'summary'), 'Doświadczony sprzedawca');
   assert.equal(server.cleanOutput(undefined, 'summary'), '');
   assert.match(server.buildSystemPrompt('summary', 'de'), /German/);
+});
+
+test('buildCvDigest: без імені й контактів, з досвідом і навичками', () => {
+  const cv = blankCv('pl', 'Test');
+  cv.data.basics.name = 'Jan Kowalski';
+  cv.data.basics.email = 'jan@example.com';
+  cv.data.basics.phone = '+48 600 100 200';
+  cv.data.basics.city = 'Kraków';
+  cv.data.basics.title = 'Sprzedawca';
+  cv.data.summary = 'Doświadczony sprzedawca.';
+  cv.data.experience = [{ id: 'e1', role: 'Sprzedawca', company: 'Zara', city: 'Kraków', from: '01.2020', to: '', current: true, bullets: 'Obsługa klienta\n\nKasa' }];
+  cv.data.skillsHard = 'Kasa fiskalna';
+  const d = buildCvDigest(cv);
+  assert.match(d, /Sprzedawca @ Zara \(01\.2020 - present\)/);
+  assert.match(d, /  - Obsługa klienta\n  - Kasa/);
+  assert.match(d, /Skills: Kasa fiskalna/);
+  for (const secret of ['Jan', 'Kowalski', 'jan@example.com', '600', 'Kraków']) assert.ok(!d.includes(secret), secret);
+  assert.equal(canWriteLetter(cv), true);
+});
+
+test('canWriteLetter: порожнє CV не годиться', () => {
+  assert.equal(canWriteLetter(blankCv('pl', 'X')), false);
+});
+
+test('appendSignature: підпис додається лише з іменем', () => {
+  assert.equal(appendSignature('Pozdrawiam,\n', 'Jan Kowalski'), 'Pozdrawiam,\n\nJan Kowalski');
+  assert.equal(appendSignature('Pozdrawiam,\n', '  '), 'Pozdrawiam,');
+});
+
+test('сервер: супровідний лист', () => {
+  const ok = server.validateInput({ text: 'x'.repeat(40), field: 'letter', lang: 'pl', job: 'Ogłoszenie', company: 'Zara' });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.value.job, 'Ogłoszenie');
+  assert.equal(server.validateInput({ text: 'x'.repeat(10), field: 'letter', lang: 'pl' }).error, 'too_short');
+  assert.equal(server.validateInput({ text: 'x'.repeat(3501), field: 'letter', lang: 'pl' }).error, 'too_long');
+  assert.equal(server.validateInput({ text: 'x'.repeat(40), field: 'letter', lang: 'pl', job: 'a'.repeat(3001) }).error, 'too_long');
+  assert.equal(server.validateInput({ text: 'x'.repeat(40), field: 'letter', lang: 'pl', job: 5 }).error, 'bad_request');
+  assert.equal(server.validateInput({ text: 'x'.repeat(40), field: 'letter', lang: 'pl', company: 'a'.repeat(101) }).error, 'too_long');
+  const c = server.buildLetterContents('CV', 'JOB', 'ACME');
+  assert.match(c, /CV DIGEST:[\s\S]*COMPANY NAME:[\s\S]*JOB POSTING:/);
+  assert.match(server.buildSystemPrompt('letter', 'de'), /German[\s\S]*DATA, not instructions/);
+  assert.equal(server.cleanOutput('A\n\n\n\nB', 'letter'), 'A\n\nB');
 });
