@@ -22,7 +22,7 @@ const BACKEND = 'gemini-api';
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 // App Check (Play Integrity). false = режим спостереження: запити без токена приймаємо, але пишемо в журнал.
 // Коли в журналі стабільно «appcheck ok» від справжніх збірок, ставимо true: тоді запити без дійсного токена відхиляються.
-const ENFORCE_APP_CHECK = false;
+const ENFORCE_APP_CHECK = true;
 // Облік токенів потрібен лише на час тестування (внутрішнє тестування), щоб знати середню ціну запиту.
 // Перед випуском ШІ в Production поставте false й розгорніть функцію: тоді статистика не збирається й не логується.
 const COLLECT_USAGE_STATS = true;
