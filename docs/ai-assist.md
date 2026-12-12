@@ -35,12 +35,12 @@
 Код готовий, потрібні дії власника в консолях (докладні кроки дав Claude у чаті 11.12.2026).
 - **Веб-ключ** `AIzaSyA180…` (у `src/ai/config.ts`, лише для входу Identity Toolkit): обмежити за API (Identity Toolkit API, Token Service API) і за походженням (`https://localhost/*`).
 - **Android-ключ** `AIzaSyDfEu…` (у `android/app/google-services.json`): додаток його майже не використовує; обмежити за пакетом `com.savoj13.freecv` і SHA-1 ключа підпису Google Play.
-- **App Check**: плагін `@capacitor-firebase/app-check` (Play Integrity) додано; клієнт шле заголовок `X-Firebase-AppCheck`. Сервер у `functions/index.js` перевіряє токен у режимі **спостереження** (`ENFORCE_APP_CHECK = false`: без дійсного токена запит приймається, але пишеться в журнал `appcheck missing or invalid`). Коли в журналі стабільно `appcheck ok` від збірки з Google Play, ставимо `true` і розгортаємо функцію.
+- **App Check**: плагін `@capacitor-firebase/app-check` (Play Integrity) додано; клієнт шле заголовок `X-Firebase-AppCheck`. Сервер у `functions/index.js` з 12.12.2026 перевіряє токен у **примусовому** режимі (`ENFORCE_APP_CHECK = true`: без дійсного токена відповідь 401). Увімкнено після 6 записів `appcheck ok` поспіль від збірки з Google Play. Відкотити: поставити `false` і розгорнути функцію.
 - Для App Check потрібні: Play Integrity API у проєкті Google Cloud, зв'язок Play Console → App integrity з проєктом `freecv-ai-savoj13` (970784024041), реєстрація Android-додатка в Firebase App Check з провайдером Play Integrity, відбиток SHA-256 підпису Google Play в налаштуваннях Android-додатка Firebase.
 - Збірки, встановлені не з Google Play (наприклад, напряму з Android Studio), токена Play Integrity не отримають; для них потрібен debug-токен (див. документацію App Check).
 
 ## Що ще треба зробити перед випуском
-- Обмежити ключі й перевести App Check у примусовий режим (розділ вище).
+- Обмежити ключі (розділ вище); App Check уже в примусовому режимі.
 - Політика конфіденційності: розділ про ШІ написано (7 мов); у день публікації оновити дату й виставити сторінку на сайті.
 - Вимкнути облік токенів (`COLLECT_USAGE_STATS = false`) і розгорнути функцію.
 - Увімкнути TTL для поля `expireAt` у Firestore (колекція `usage`).
