@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Cv } from '../domain/types';
 import { LETTER_GENDERS, LETTER_LIMITS, aiErrorMessageKey, appendSignature, buildCvDigest, canWriteLetter, letterNeedsGender, type AiErrorCode, type LetterGender } from '../domain/aiAssist';
 import { AI_CONFIG } from '../ai/config';
+import { watchAdForAi } from '../ai/aiAds';
 import { AiError, hasLetterConsent, loadLetterGender, saveLetterGender, setLetterConsent, writeLetter } from '../ai/aiClient';
 import { useStore } from '../store/StoreProvider';
 import { Icon } from './Icon';
@@ -21,17 +22,17 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
   const [company, setCompany] = useState('');
   const [job, setJob] = useState('');
   const [letter, setLetter] = useState('');
-  const [err, setErr] = useState<AiErrorCode | null>(null);
+  const [err, setErr] = useState<AiErrorCode | 'ad' | null>(null);
   const [copied, setCopied] = useState(false);
   const [gender, setGender] = useState<LetterGender>(loadLetterGender);
 
   if (!AI_CONFIG.enabled) return null;
   const ready = canWriteLetter(cv);
 
-  const run = async () => {
+  const run = async (adBonus = false) => {
     setStep('working');
     try {
-      const out = await writeLetter(buildCvDigest(cv), job.trim(), company.trim(), cv.lang, letterNeedsGender(cv.lang) ? gender : 'n');
+      const out = await writeLetter(buildCvDigest(cv), job.trim(), company.trim(), cv.lang, letterNeedsGender(cv.lang) ? gender : 'n', adBonus);
       setLetter(appendSignature(out, cv.data.basics.name));
       setCopied(false);
       setStep('result');
@@ -39,6 +40,15 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
       setErr(e instanceof AiError ? e.code : 'network');
       setStep('error');
     }
+  };
+
+  /** Реклама за додаткові запити: після нагороди повторюємо запит із позначкою adBonus. */
+  const watchAd = async () => {
+    setStep('working');
+    const r = await watchAdForAi();
+    if (r === 'ok') return run(true);
+    setErr(r === 'closed' ? 'limit_user' : 'ad');
+    setStep('error');
   };
 
   const generate = () => {
@@ -70,7 +80,7 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
   };
 
   const report = `mailto:appvsdeveloper@gmail.com?subject=${encodeURIComponent('CV Maker: AI')}&body=${encodeURIComponent(letter)}`;
-  const retryable = err !== null && err !== 'too_short' && err !== 'too_long' && err !== 'limit_user' && err !== 'limit_ip';
+  const retryable = err !== null && err !== 'too_short' && err !== 'too_long' && err !== 'limit_user' && err !== 'limit_final' && err !== 'limit_ip' && err !== 'ad';
 
   return (
     <div className="cl-block">
@@ -137,6 +147,11 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
               </>
             ) : step === 'error' ? (
               <>
+                {err === 'limit_user' ? (
+                  <button type="button" className="btn" onClick={() => void watchAd()}>
+                    {t('ai_watch_ad')}
+                  </button>
+                ) : null}
                 {retryable ? (
                   <button type="button" className="btn" onClick={() => void run()}>
                     {t('ai_retry')}
@@ -190,7 +205,7 @@ export function CoverLetterBlock({ cv }: { cv: Cv }) {
               </p>
             </>
           ) : null}
-          {step === 'error' && err ? <Callout tone="warn">{t(aiErrorMessageKey(err))}</Callout> : null}
+          {step === 'error' && err ? <Callout tone="warn">{t(err === 'ad' ? 'ai_err_ad' : aiErrorMessageKey(err))}</Callout> : null}
         </Dialog>
       ) : null}
     </div>

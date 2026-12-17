@@ -18,12 +18,14 @@ test('aiErrorFromResponse: коди сервера та статуси', () => {
   assert.equal(aiErrorFromResponse(429, 'limit_user'), 'limit_user');
   assert.equal(aiErrorFromResponse(429, 'busy'), 'busy');
   assert.equal(aiErrorFromResponse(401, 'auth'), 'auth');
-  assert.equal(aiErrorFromResponse(429, undefined), 'limit_user');
+  assert.equal(aiErrorFromResponse(429, undefined), 'limit_final');
+  assert.equal(aiErrorFromResponse(429, 'limit_user'), 'limit_user');
+  assert.equal(aiErrorFromResponse(429, 'limit_final'), 'limit_final');
   assert.equal(aiErrorFromResponse(500, undefined), 'upstream');
 });
 
 test('aiErrorMessageKey: кожен код має повідомлення', () => {
-  for (const c of ['too_short', 'too_long', 'limit_user', 'limit_ip', 'busy', 'network', 'upstream', 'auth'] as const) {
+  for (const c of ['too_short', 'too_long', 'limit_user', 'limit_final', 'limit_ip', 'busy', 'network', 'upstream', 'auth'] as const) {
     assert.match(aiErrorMessageKey(c), /^ai_err_/);
   }
 });
@@ -44,8 +46,25 @@ test('сервер: перевірка тіла запиту', () => {
 test('сервер: ліміти за день', () => {
   assert.equal(server.checkLimits({ global: 0, user: 0, ip: 0 }), null);
   assert.equal(server.checkLimits({ global: server.LIMITS.global, user: 0, ip: 0 }), 'busy');
-  assert.equal(server.checkLimits({ global: 0, user: server.LIMITS.perUser, ip: 0 }), 'limit_user');
   assert.equal(server.checkLimits({ global: 0, user: 0, ip: server.LIMITS.perIp }), 'limit_ip');
+  // безкоштовно 2: третій запит відхиляється, але можна переглянути рекламу
+  assert.equal(server.checkLimits({ global: 0, user: 1, ip: 0 }, { pass: false, ads: 0 }), null);
+  assert.equal(server.checkLimits({ global: 0, user: 2, ip: 0 }, { pass: false, ads: 0 }), 'limit_user');
+  // кожна реклама додає 2, не більше п'яти реклам: 2 + 5*2 = 12
+  assert.equal(server.checkLimits({ global: 0, user: 3, ip: 0 }, { pass: false, ads: 1 }), null);
+  assert.equal(server.checkLimits({ global: 0, user: 4, ip: 0 }, { pass: false, ads: 1 }), 'limit_user');
+  assert.equal(server.allowance({ pass: false, ads: 99 }), 12);
+  assert.equal(server.checkLimits({ global: 0, user: 12, ip: 0 }, { pass: false, ads: 5 }), 'limit_final');
+  // Pass: 30 на день, реклами не потрібні й не додають
+  assert.equal(server.checkLimits({ global: 0, user: 29, ip: 0 }, { pass: true, ads: 0 }), null);
+  assert.equal(server.checkLimits({ global: 0, user: 30, ip: 0 }, { pass: true, ads: 0 }), 'limit_final');
+  assert.equal(server.allowance({ pass: true, ads: 5 }), 30);
+  assert.equal(server.checkLimits({ global: server.LIMITS.global, user: 0, ip: 0 }, { pass: true, ads: 0 }), 'busy');
+  const v = server.validateInput({ text: 'Pracowałem w sklepie', field: 'bullets', lang: 'pl', pass: true, adBonus: true });
+  assert.equal(v.ok && v.value.pass, true);
+  assert.equal(v.ok && v.value.adBonus, true);
+  const w = server.validateInput({ text: 'Pracowałem w sklepie', field: 'bullets', lang: 'pl', pass: 'yes' });
+  assert.equal(w.ok && w.value.pass, false);
   assert.equal(server.dayKey(new Date('2026-12-11T23:59:59Z')), '20261211');
 });
 

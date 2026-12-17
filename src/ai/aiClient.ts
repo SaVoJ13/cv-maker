@@ -1,6 +1,7 @@
 import { AI_CONFIG } from './config';
 import { aiErrorFromResponse, isLetterGender, type AiErrorCode, type LetterGender } from '../domain/aiAssist';
 import type { DocLang } from '../domain/types';
+import { isPassActive } from './aiAds';
 
 const TOKEN_KEY = 'cvmaker.aiAuth';
 const CONSENT_KEY = 'cvmaker.aiConsent';
@@ -128,7 +129,8 @@ async function getAppCheckToken(): Promise<string | null> {
   }
 }
 
-async function callAi(body: Record<string, unknown>): Promise<string> {
+async function callAi(payload: Record<string, unknown>, adBonus: boolean): Promise<string> {
+  const body = { ...payload, pass: isPassActive(), adBonus };
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), AI_CONFIG.timeoutMs);
   try {
@@ -160,13 +162,13 @@ async function callAi(body: Record<string, unknown>): Promise<string> {
  * Надсилає ЛИШЕ текст одного поля (без імені, телефону й пошти) на хмарну функцію й повертає покращений варіант.
  * Кидає AiError з кодом, який `aiErrorMessageKey` переводить у повідомлення.
  */
-export function improveText(text: string, field: 'summary' | 'bullets', lang: DocLang): Promise<string> {
-  return callAi({ text, field, lang });
+export function improveText(text: string, field: 'summary' | 'bullets', lang: DocLang, adBonus = false): Promise<string> {
+  return callAi({ text, field, lang }, adBonus);
 }
 
 /** Супровідний лист: конспект CV (без імені й контактів), необов'язково вакансія й назва компанії. */
-export function writeLetter(digest: string, job: string, company: string, lang: DocLang, gender: LetterGender): Promise<string> {
-  return callAi({ text: digest, field: 'letter', lang, job, company, gender });
+export function writeLetter(digest: string, job: string, company: string, lang: DocLang, gender: LetterGender, adBonus = false): Promise<string> {
+  return callAi({ text: digest, field: 'letter', lang, job, company, gender }, adBonus);
 }
 
 /** Останній обраний рід листа; за замовчуванням нейтральний. */

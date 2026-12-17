@@ -9,7 +9,7 @@ const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { GoogleGenAI } = require('@google/genai');
 const crypto = require('node:crypto');
 const { extractUsage, statsUpdate } = require('./usage');
-const { validateInput, buildLetterContents, dayKey, checkLimits, LIMITS, buildSystemPrompt, cleanOutput } = require('./limits');
+const { validateInput, buildLetterContents, dayKey, checkLimits, allowance, LIMITS, buildSystemPrompt, cleanOutput } = require('./limits');
 
 initializeApp();
 const db = getFirestore();
@@ -45,8 +45,11 @@ function ipKey(req, day) {
   return crypto.createHash('sha256').update(`${day}:${ip}`).digest('hex').slice(0, 32);
 }
 
-/** Атомарно збільшує три лічильники й повертає код відмови, якщо ліміт перевищено. */
-async function consume(uid, req) {
+/**
+ * Атомарно збільшує три лічильники й повертає { denied } (код відмови) або { left } (скільки запитів ще лишилось сьогодні).
+ * pass і adBonus приходять із додатка; реклами на день обмежені лічильником на сервері (LIMITS.maxAds).
+ */
+async function consume(uid, req, { pass, adBonus }) {
   const day = dayKey(new Date());
   const refs = {
     global: db.doc(`usage/${day}_global`),
@@ -56,12 +59,14 @@ async function consume(uid, req) {
   return db.runTransaction(async (tx) => {
     const [g, u, i] = await Promise.all([tx.get(refs.global), tx.get(refs.user), tx.get(refs.ip)]);
     const counts = { global: g.data()?.n || 0, user: u.data()?.n || 0, ip: i.data()?.n || 0 };
-    const denied = checkLimits(counts);
-    if (denied) return denied;
+    let ads = u.data()?.ads || 0;
+    if (adBonus && !pass && ads < LIMITS.maxAds) ads += 1;
+    const denied = checkLimits(counts, { pass, ads });
+    if (denied) return { denied };
     // expireAt: підключіть TTL-політику Firestore на це поле, щоб лічильники самі зникали.
     const expireAt = new Date(Date.now() + 3 * 24 * 3600 * 1000);
-    for (const r of Object.values(refs)) tx.set(r, { n: FieldValue.increment(1), expireAt }, { merge: true });
-    return null;
+    for (const [k, r] of Object.entries(refs)) tx.set(r, k === 'user' ? { n: FieldValue.increment(1), ads, expireAt } : { n: FieldValue.increment(1), expireAt }, { merge: true });
+    return { left: Math.max(allowance({ pass, ads }) - (counts.user + 1), 0) };
   });
 }
 
@@ -117,10 +122,10 @@ exports.improveText = onRequest(
     if (!input.ok) return res.status(400).json({ error: input.error });
 
     try {
-      const denied = await consume(uid, req);
+      const { text, field, lang, job, company, gender, pass, adBonus } = input.value;
+      const { denied, left } = await consume(uid, req, { pass, adBonus });
       if (denied) return res.status(429).json({ error: denied });
 
-      const { text, field, lang, job, company, gender } = input.value;
       const contents = field === 'letter' ? buildLetterContents(text, job, company) : text;
       const maxOutputTokens = field === 'letter' ? 1200 : 700;
       const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY.value() });
@@ -145,7 +150,7 @@ exports.improveText = onRequest(
       await recordUsage(field, used, out.usageMetadata);
       const result = cleanOutput(out.text, field);
       if (!result) return res.status(502).json({ error: 'empty' });
-      return res.json({ text: result, limits: LIMITS.perUser });
+      return res.json({ text: result, left });
     } catch (e) {
       // Текст користувача в логи не пишемо, лише тип помилки.
       // 402 = передплачений баланс Gemini API закінчився, 429 = перевищено квоту: користувачеві показуємо «сервіс зайнятий».

@@ -4,7 +4,7 @@ import type { Cv } from './types';
 
 export type AiField = 'summary' | 'bullets' | 'letter';
 
-export type AiErrorCode = 'too_short' | 'too_long' | 'limit_user' | 'limit_ip' | 'busy' | 'network' | 'upstream' | 'auth';
+export type AiErrorCode = 'too_short' | 'too_long' | 'limit_user' | 'limit_final' | 'limit_ip' | 'busy' | 'network' | 'upstream' | 'auth';
 
 export interface AiLimits {
   minChars: number;
@@ -22,9 +22,9 @@ export function checkAiInput(text: string, limits: AiLimits): AiErrorCode | null
 /** Переводить відповідь сервера (HTTP-статус і поле error) у внутрішній код помилки. */
 export function aiErrorFromResponse(status: number, error: unknown): AiErrorCode {
   const e = typeof error === 'string' ? error : '';
-  if (e === 'too_short' || e === 'too_long' || e === 'limit_user' || e === 'limit_ip' || e === 'busy') return e;
+  if (e === 'too_short' || e === 'too_long' || e === 'limit_user' || e === 'limit_final' || e === 'limit_ip' || e === 'busy') return e;
   if (status === 401 || status === 403) return 'auth';
-  if (status === 429) return 'limit_user';
+  if (status === 429) return 'limit_final';
   return 'upstream';
 }
 
@@ -36,6 +36,8 @@ export function aiErrorMessageKey(code: AiErrorCode) {
     case 'too_long':
       return 'ai_err_long' as const;
     case 'limit_user':
+      return 'ai_err_limit_ad' as const;
+    case 'limit_final':
     case 'limit_ip':
       return 'ai_err_limit' as const;
     case 'busy':
