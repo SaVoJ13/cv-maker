@@ -31,6 +31,16 @@ export function gateActive(): boolean {
 
 let sdkReady: Promise<void> | null = null;
 
+/** Остання технічна причина збою реклами (код і текст від SDK): показується у вікні помилки, щоб причину видно зі скриншота. */
+let lastAdError = '';
+export function getLastAdError(): string {
+  return lastAdError;
+}
+function rememberAdError(stage: string, e: unknown): void {
+  const code = e && typeof e === 'object' ? (e as { code?: unknown }).code : undefined;
+  lastAdError = `${stage}${code != null ? ` ${String(code)}` : ''}: ${errorText(e)}`.slice(0, 140);
+}
+
 /** Zgoda (Google UMP, wymagana w UE) i uruchomienie SDK. Wykonuje się raz, przed pierwszą reklamą. */
 function prepareSdk(): Promise<void> {
   sdkReady ??= (async () => {
@@ -51,15 +61,18 @@ function prepareSdk(): Promise<void> {
 /** Reklama z nagrodą w AdMob (Capacitor). Wszystkie wywołania sieciowe reklam są tylko tutaj. */
 export const admobPort: AdsPort = {
   async load() {
+    lastAdError = '';
     try {
       await prepareSdk();
     } catch (e) {
+      rememberAdError('init', e);
       throw e instanceof AdFailure ? e : new AdFailure('load', errorText(e));
     }
     try {
       const { AdMob } = await import('@capacitor-community/admob');
       await AdMob.prepareRewardVideoAd({ adId: MONETIZATION.rewardedAdUnitId, isTesting: MONETIZATION.testAds });
     } catch (e) {
+      rememberAdError('load', e);
       throw new AdFailure('load', errorText(e));
     }
   },

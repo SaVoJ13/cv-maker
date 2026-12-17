@@ -343,6 +343,8 @@ export const en: Record<MsgKey, string> = {
   skip: 'Skip to content',
   main_nav: 'Main navigation',
   nav_settings: 'Settings',
+  update_ready: 'Update is ready',
+  update_restart: 'Restart',
   lang_label: 'Interface language',
   close: 'Close',
   save: 'Save',

@@ -346,6 +346,8 @@ export const uk: Record<MsgKey, string> = {
   skip: 'Перейти до змісту',
   main_nav: 'Головна навігація',
   nav_settings: 'Налаштування',
+  update_ready: 'Оновлення завантажено',
+  update_restart: 'Перезапустити',
   lang_label: 'Мова інтерфейсу',
   close: 'Закрити',
   save: 'Зберегти',
