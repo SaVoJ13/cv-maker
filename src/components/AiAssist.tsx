@@ -3,6 +3,7 @@ import type { Cv } from '../domain/types';
 import { aiErrorMessageKey, bulletsToLines, checkAiInput, type AiErrorCode, type AiField } from '../domain/aiAssist';
 import { AI_CONFIG } from '../ai/config';
 import { AiError, hasAiConsent, improveText, setAiConsent } from '../ai/aiClient';
+import { watchAdForAi } from '../ai/aiAds';
 import { useStore } from '../store/StoreProvider';
 import { Icon } from './Icon';
 import { Callout, Dialog } from './ui';
@@ -30,11 +31,11 @@ export function AiButton({
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>('consent');
   const [result, setResult] = useState('');
-  const [err, setErr] = useState<AiErrorCode | null>(null);
+  const [err, setErr] = useState<AiErrorCode | 'ad' | null>(null);
 
   if (!AI_CONFIG.enabled) return null;
 
-  const run = async () => {
+  const run = async (adBonus = false) => {
     const bad = checkAiInput(value, AI_CONFIG);
     if (bad) {
       setErr(bad);
@@ -43,13 +44,22 @@ export function AiButton({
     }
     setStep('working');
     try {
-      const out = await improveText(value.trim(), field, cv.lang);
+      const out = await improveText(value.trim(), field, cv.lang, adBonus);
       setResult(field === 'bullets' ? bulletsToLines(out) : out);
       setStep('result');
     } catch (e) {
       setErr(e instanceof AiError ? e.code : 'network');
       setStep('error');
     }
+  };
+
+  /** Реклама за додаткові запити: після нагороди повторюємо запит із позначкою adBonus. */
+  const watchAd = async () => {
+    setStep('working');
+    const r = await watchAdForAi();
+    if (r === 'ok') return run(true);
+    setErr(r === 'closed' ? 'limit_user' : 'ad');
+    setStep('error');
   };
 
   const start = () => {
@@ -111,7 +121,12 @@ export function AiButton({
               </>
             ) : step === 'error' ? (
               <>
-                {err && err !== 'too_short' && err !== 'too_long' && err !== 'limit_user' && err !== 'limit_ip' ? (
+                {err === 'limit_user' ? (
+                  <button type="button" className="btn" onClick={() => void watchAd()}>
+                    {t('ai_watch_ad')}
+                  </button>
+                ) : null}
+                {err && err !== 'too_short' && err !== 'too_long' && err !== 'limit_user' && err !== 'limit_final' && err !== 'limit_ip' ? (
                   <button type="button" className="btn" onClick={() => void run()}>
                     {t('ai_retry')}
                   </button>
@@ -143,7 +158,7 @@ export function AiButton({
               </p>
             </>
           ) : null}
-          {step === 'error' && err ? <Callout tone="warn">{t(aiErrorMessageKey(err))}</Callout> : null}
+          {step === 'error' && err ? <Callout tone="warn">{t(err === 'ad' ? 'ai_err_ad' : aiErrorMessageKey(err))}</Callout> : null}
         </Dialog>
       ) : null}
     </>

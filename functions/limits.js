@@ -4,8 +4,25 @@
 const MIN_CHARS = 10;
 const MAX_CHARS = 1500;
 
-/** Денні ліміти запитів. Глобальний ліміт — головний захист від зловживань і непередбачуваних витрат. */
-const LIMITS = { perUser: 15, perIp: 40, global: 1500 };
+/**
+ * Денні ліміти запитів (за UTC-днем).
+ * free = безкоштовно; perAd = скільки додає одна переглянута реклама, але не більше maxAds реклам на день;
+ * pass = ліміт для власника Pass; global — головний захист від зловживань і непередбачуваних витрат.
+ * perIp великий, бо багато мобільних користувачів ділять одну адресу оператора.
+ */
+const LIMITS = { free: 2, perAd: 2, maxAds: 5, pass: 30, perIp: 100, global: 1500 };
+
+/** Скільки запитів на день дозволено користувачеві: pass — прапорець із додатка (його ж підтверджує App Check), ads — лічильник реклам на сервері. */
+function allowance({ pass, ads }) {
+  if (pass) return LIMITS.pass;
+  const n = Math.min(Math.max(Number(ads) || 0, 0), LIMITS.maxAds);
+  return LIMITS.free + LIMITS.perAd * n;
+}
+
+/** Чи можна ще отримати запити за рекламу. */
+function canWatchAd({ pass, ads }) {
+  return !pass && (Number(ads) || 0) < LIMITS.maxAds;
+}
 
 const GENDERS = ['m', 'f', 'n'];
 const FIELDS = ['summary', 'bullets', 'letter'];
@@ -33,11 +50,16 @@ function validateInput(body) {
     if (j.length > LETTER.maxJob || c.length > LETTER.maxCompany) return { ok: false, error: 'too_long' };
     const gender = body.gender === undefined ? 'n' : body.gender;
     if (!GENDERS.includes(gender)) return { ok: false, error: 'bad_request' };
-    return { ok: true, value: { text: clean, field, lang, job: j, company: c, gender } };
+    return { ok: true, value: { text: clean, field, lang, job: j, company: c, gender, ...tierFlags(body) } };
   }
   if (clean.length < MIN_CHARS) return { ok: false, error: 'too_short' };
   if (clean.length > MAX_CHARS) return { ok: false, error: 'too_long' };
-  return { ok: true, value: { text: clean, field, lang } };
+  return { ok: true, value: { text: clean, field, lang, ...tierFlags(body) } };
+}
+
+/** Прапорці з додатка: pass = є активний Pass; adBonus = щойно переглянуто рекламу за додаткові запити. */
+function tierFlags(body) {
+  return { pass: body.pass === true, adBonus: body.adBonus === true };
 }
 
 /** Ключ дня за UTC: YYYYMMDD. */
@@ -46,9 +68,11 @@ function dayKey(date) {
 }
 
 /** Перевіряє, чи не перевищено ліміти; counts = поточні значення лічильників. */
-function checkLimits(counts) {
+function checkLimits(counts, ctx = {}) {
+  const tier = { pass: ctx.pass === true, ads: ctx.ads || 0 };
   if (counts.global >= LIMITS.global) return 'busy';
-  if (counts.user >= LIMITS.perUser) return 'limit_user';
+  // limit_user: можна ще отримати запити за рекламу; limit_final: денна межа (для Pass або після всіх реклам)
+  if (counts.user >= allowance(tier)) return canWatchAd(tier) ? 'limit_user' : 'limit_final';
   if (counts.ip >= LIMITS.perIp) return 'limit_ip';
   return null;
 }
@@ -110,4 +134,4 @@ function cleanOutput(raw, field) {
   return t.slice(0, 2000);
 }
 
-module.exports = { GENDERS, MIN_CHARS, MAX_CHARS, LETTER, LIMITS, FIELDS, LANGS, validateInput, dayKey, checkLimits, buildSystemPrompt, buildLetterContents, cleanOutput };
+module.exports = { GENDERS, MIN_CHARS, MAX_CHARS, LETTER, LIMITS, allowance, canWatchAd, FIELDS, LANGS, validateInput, dayKey, checkLimits, buildSystemPrompt, buildLetterContents, cleanOutput };
