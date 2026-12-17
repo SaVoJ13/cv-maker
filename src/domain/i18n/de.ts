@@ -344,6 +344,8 @@ export const de: Record<MsgKey, string> = {
   skip: 'Zum Inhalt springen',
   main_nav: 'Hauptnavigation',
   nav_settings: 'Einstellungen',
+  update_ready: 'Das Update ist bereit',
+  update_restart: 'Neu starten',
   lang_label: 'Sprache der App',
   close: 'Schließen',
   save: 'Speichern',

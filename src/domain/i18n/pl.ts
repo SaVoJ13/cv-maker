@@ -344,6 +344,8 @@ export const pl = {
   skip: 'Przejdź do treści',
   main_nav: 'Nawigacja główna',
   nav_settings: 'Ustawienia',
+  update_ready: 'Aktualizacja jest gotowa',
+  update_restart: 'Uruchom ponownie',
   lang_label: 'Język interfejsu',
   close: 'Zamknij',
   save: 'Zapisz',

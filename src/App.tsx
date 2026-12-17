@@ -5,6 +5,7 @@ import { Icon } from './components/Icon';
 import { SampleView } from './components/SampleView';
 import { Settings } from './components/Settings';
 import { TemplatePicker } from './components/TemplatePicker';
+import { UpdateBanner } from './components/UpdateBanner';
 import { sampleCv } from './domain/cvOps';
 import { defaultDocLang } from './domain/lang';
 import { SavedFileProvider } from './components/SavedFile';
@@ -74,6 +75,8 @@ function Shell() {
           </button>
         </header>
       )}
+
+      <UpdateBanner />
 
       <main id="main" ref={mainRef} tabIndex={-1} className={inEditor ? 'workspace' : 'page'}>
         <div key={view} className="view">

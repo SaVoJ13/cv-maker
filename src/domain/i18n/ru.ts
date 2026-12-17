@@ -343,6 +343,8 @@ export const ru: Record<MsgKey, string> = {
   skip: 'Перейти к содержимому',
   main_nav: 'Основная навигация',
   nav_settings: 'Настройки',
+  update_ready: 'Обновление загружено',
+  update_restart: 'Перезапустить',
   lang_label: 'Язык интерфейса',
   close: 'Закрыть',
   save: 'Сохранить',
