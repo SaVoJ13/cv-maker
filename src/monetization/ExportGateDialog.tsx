@@ -4,7 +4,7 @@ import { Icon, Spinner } from '../components/Icon';
 import { fmt } from '../domain/i18n/fmt';
 import { useStore } from '../store/StoreProvider';
 import { errorText } from '../export/errors';
-import { openAdPrivacyOptions } from './ads';
+import { getLastAdError, openAdPrivacyOptions } from './ads';
 import { billingAvailable, getBilling, isStubBilling, type PassProduct, type Redeem } from './billing';
 import { gateView } from './gateView';
 import { useAdGate } from './useAdGate';
@@ -203,6 +203,7 @@ export function ExportGateDialog({ ad1Done, onAd1, onGranted, onRedeem, onPass, 
             {error}
           </p>
         ) : null}
+        {v.phase === 'failed' && v.reason !== 'consent' && getLastAdError() ? <p className="hint">{getLastAdError()}</p> : null}
         {consentError ? (
           <p className="dlg-err" role="alert">
             {consentError}
