@@ -25,7 +25,7 @@ const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash']
 const ENFORCE_APP_CHECK = true;
 // Облік токенів потрібен лише на час тестування (внутрішнє тестування), щоб знати середню ціну запиту.
 // Перед випуском ШІ в Production поставте false й розгорніть функцію: тоді статистика не збирається й не логується.
-const COLLECT_USAGE_STATS = true;
+const COLLECT_USAGE_STATS = false;
 const ALLOWED_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
 
 function setCors(req, res) {
